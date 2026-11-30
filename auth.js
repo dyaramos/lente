@@ -8,12 +8,19 @@
 
     const user = localStorage.getItem('lente_user');
 
-    /* ---------- 1. Profile icon: dynamic href ---------- */
+    /* ---------- 1. Profile icon: dynamic href + active state ---------- */
     function wireProfileIcon() {
         const icon = document.getElementById('profileNavIcon');
         if (!icon) return;
+
+        // Guest → login.html, Logged-in → profile.html
         icon.setAttribute('href', user ? 'profile.html' : 'login.html');
-        icon.classList.toggle('active-profile', !!user);
+
+        // Active highlight ONLY when on profile.html or login.html
+        const path = location.pathname.toLowerCase();
+        const onProfilePage = /profile\.html$/.test(path);
+        const onLoginPage   = /login\.html$/.test(path);
+        icon.classList.toggle('active-profile', onProfilePage || onLoginPage);
     }
 
     /* ---------- 2. Guard: profile.html requires login ---------- */

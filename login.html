@@ -5,19 +5,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Lente</title>
+    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="login.css">
     <link rel="stylesheet" href="search.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
+    <script src="auth.js"></script>
 </head>
 
 <body id="top">
 
-    <!-- HEADER -->
+    <!-- HEADER (same as profile) -->
     <header class="main-header">
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <div class="nav-dropdown">
+                <a href="shop.html">Shop ▾</a>
+                <div class="dropdown-menu">
+                    <a href="shop.html">All Products</a>
+                    <a href="shop.html#dslr">DSLR</a>
+                    <a href="shop.html#mirrorless">Mirrorless</a>
+                    <a href="shop.html#digicam">Digicam</a>
+                    <a href="shop.html#film">Film</a>
+                    <a href="shop.html#action">Action Camera</a>
+                    <a href="shop.html#accessories">Accessories</a>
+                </div>
+            </div>
+            <div class="nav-dropdown">
+                <a href="index.html#brand">Brands ▾</a>
+                <div class="dropdown-menu">
+                    <a href="canon.html">Canon</a>
+                    <a href="sony.html">Sony</a>
+                    <a href="nikon.html">Nikon</a>
+                    <a href="fujifilm.html">Fujifilm</a>
+                    <a href="kodak.html">Kodak</a>
+                    <a href="gopro.html">GoPro</a>
+                    <a href="dji.html">DJI</a>
+                    <a href="samsung.html">Samsung</a>
+                </div>
+            </div>
+            <a href="index.html#collections">Best Sellers</a>
+            <a href="index.html#about">About</a>
+        </nav>
+
         <a href="index.html" class="logo">
-            <img src="images/logotext1.png" alt="Lente">
+            <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
+            <img src="images/logotext2.png" alt="Lente" class="logo-img logo-light">
         </a>
+
+        <div class="header-right">
+            <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Search">
+                <i data-lucide="search"></i>
+            </button>
+
+            <!-- Dynamic: auth.js sets the href -->
+            <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile">
+                <i data-lucide="user-round"></i>
+            </a>
+
+            <a href="cart.html" class="cart-btn">
+                <i data-lucide="shopping-cart"></i>
+                <span>3 Items</span>
+            </a>
+        </div>
     </header>
 
 
@@ -26,20 +76,12 @@
 
         <div class="login-container">
 
-            <!-- LEFT IMAGE (girl via CSS background) -->
             <figure class="login-image" aria-label="Camera">
                 <figcaption>Capture what matters.</figcaption>
             </figure>
 
-
-            <!-- RIGHT FORM -->
             <div class="login-form">
 
-                <!-- ==========================================
-                     AUTH TABS — ALWAYS VISIBLE
-                     These must be OUTSIDE .auth-pane
-                     so they never disappear.
-                =========================================== -->
                 <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
                     <button
                         type="button"
@@ -64,9 +106,7 @@
                 </div>
 
 
-                <!-- ==========================================
-                     SIGN IN PANE
-                =========================================== -->
+                <!-- SIGN IN PANE -->
                 <div class="auth-pane active" id="pane-login">
 
                     <span class="login-label">WELCOME BACK</span>
@@ -124,9 +164,7 @@
                 </div>
 
 
-                <!-- ==========================================
-                     SIGN UP PANE
-                =========================================== -->
+                <!-- SIGN UP PANE -->
                 <div class="auth-pane" id="pane-signup">
 
                     <span class="login-label">CREATE ACCOUNT</span>
@@ -212,7 +250,6 @@
                 </div>
 
 
-                <!-- LANGUAGE -->
                 <select class="language-select">
                     <optgroup label="Language">
                         <option>English</option>
@@ -225,7 +262,6 @@
                     <span>or continue with</span>
                 </div>
 
-                <!-- SOCIAL BUTTONS -->
                 <div class="social-login">
                     <button type="button" class="social-button">G</button>
                     <button type="button" class="social-button"></button>
@@ -246,7 +282,7 @@
     </main>
 
 
-    <!-- ================= SEARCH OVERLAY ================= -->
+    <!-- SEARCH OVERLAY -->
     <div class="search-overlay" id="searchOverlay">
         <div class="search-modal">
             <div class="search-bar-wrap">
@@ -280,6 +316,20 @@
 
 
     <script>
+        /* ==================================================
+           RETURN URL — where to go after login/signup
+        ================================================== */
+        function getReturnUrl() {
+            const params = new URLSearchParams(location.search);
+            const ret = params.get('return');
+            // Only allow simple relative .html paths (no protocol, no //)
+            if (ret && /^[a-z0-9_\-\/]+\.html(\?[a-z0-9_\-=&%.]*)?$/i.test(ret)) {
+                return ret;
+            }
+            return 'index.html';
+        }
+
+
         /* ==================================================
            AUTH PANE SWITCHER
         ================================================== */
@@ -343,7 +393,7 @@
             }
 
             localStorage.setItem('lente_user', email);
-            window.location.href = 'index.html';
+            window.location.href = getReturnUrl();
             return false;
         }
 
@@ -393,7 +443,7 @@
             localStorage.setItem('lente_user_name', name);
 
             alert('Account created successfully! Welcome to Lente.');
-            window.location.href = 'index.html';
+            window.location.href = getReturnUrl();
             return false;
         }
 

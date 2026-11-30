@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="search.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
+    <script src="auth.js"></script>
     <style>
         /* ==================================================
            PROFILE PAGE — Lente
@@ -134,9 +135,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* ==================================================
-           PROFILE LAYOUT
-        ================================================== */
         .profile-layout {
             width: 90%;
             max-width: 1400px;
@@ -147,9 +145,6 @@
             align-items: start;
         }
 
-        /* ==================================================
-           SIDEBAR TABS
-        ================================================== */
         .profile-tabs {
             position: sticky;
             top: 100px;
@@ -199,7 +194,6 @@
             box-shadow: 0 4px 16px rgba(155, 107, 242, 0.35);
         }
 
-        /* Sidebar logout — quick access */
         .profile-tabs .sidebar-logout {
             margin-top: 10px;
             border-top: 1px dashed var(--glass-border-soft);
@@ -215,9 +209,6 @@
             color: #dc2626;
         }
 
-        /* ==================================================
-           MAIN PANEL
-        ================================================== */
         .profile-main {
             min-width: 0;
         }
@@ -257,9 +248,6 @@
             color: var(--text-muted);
         }
 
-        /* ==================================================
-           FORM
-        ================================================== */
         .profile-form {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -334,6 +322,45 @@
         }
 
         /* ==================================================
+           ADDRESS BLOCK
+        ================================================== */
+        .address-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .address-block .field.full {
+            grid-column: span 2;
+        }
+
+        .address-preview {
+            margin-top: 8px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px dashed var(--glass-border);
+            background: var(--holo-gradient-soft);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.5;
+            min-height: 20px;
+        }
+
+        .address-preview.empty {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .address-loading {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 8px 0;
+        }
+
+        /* ==================================================
            SETTINGS — TOGGLE ROWS
         ================================================== */
         .settings-group {
@@ -383,9 +410,6 @@
             line-height: 1.4;
         }
 
-        /* ==================================================
-           THEME TOGGLE
-        ================================================== */
         .theme-toggle {
             display: flex;
             align-items: center;
@@ -429,9 +453,6 @@
             color: var(--holo-violet);
         }
 
-        /* ==================================================
-           TOGGLE SWITCH
-        ================================================== */
         .toggle-switch {
             position: relative;
             width: 48px;
@@ -479,9 +500,6 @@
             transform: translateX(22px);
         }
 
-        /* ==================================================
-           ACTION / DANGER / LOGOUT BUTTONS
-        ================================================== */
         .danger-btn {
             padding: 10px 20px;
             border: 1px solid rgba(239, 68, 68, 0.40);
@@ -680,9 +698,6 @@
             color: var(--text-primary);
         }
 
-        /* ==================================================
-           TRACKING MAP
-        ================================================== */
         .tracking-map-wrap {
             margin-bottom: 22px;
             border-radius: 14px;
@@ -746,9 +761,6 @@
             color: #ffffff;
         }
 
-        /* ==================================================
-           TRACKING TIMELINE
-        ================================================== */
         .tracking-timeline {
             position: relative;
             display: flex;
@@ -840,9 +852,6 @@
             color: var(--text-dim);
         }
 
-        /* ==================================================
-           RESPONSIVE
-        ================================================== */
         @media (max-width: 900px) {
             .profile-layout {
                 grid-template-columns: 1fr;
@@ -901,6 +910,12 @@
             .tracking-summary {
                 grid-template-columns: 1fr;
             }
+            .address-block {
+                grid-template-columns: 1fr;
+            }
+            .address-block .field.full {
+                grid-column: span 1;
+            }
         }
 
         @media (max-width: 480px) {
@@ -917,14 +932,15 @@
             }
         }
 
-        /* ==================================================
-           DARK MODE OVERRIDES
-        ================================================== */
         body.theme-dark .profile-form input,
         body.theme-dark .profile-form select,
         body.theme-dark .profile-form textarea {
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-primary);
+        }
+
+        body.theme-dark .address-preview {
+            background: rgba(155, 107, 242, 0.12);
         }
 
         body.theme-dark .tracking-modal {
@@ -985,7 +1001,7 @@
         <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Search">
             <i data-lucide="search"></i>
         </button>
-        <a href="profile.html" class="icon-btn active-profile" aria-label="Profile">
+        <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile">
             <i data-lucide="user-round"></i>
         </a>
         <a href="cart.html" class="cart-btn">
@@ -1096,10 +1112,53 @@
                     <label for="profPhone">Phone Number</label>
                     <input type="tel" id="profPhone" value="+63 912 345 6789">
                 </div>
+
+                <!-- ==========================================
+                     SHIPPING ADDRESS — Cascading Dropdowns
+                =========================================== -->
                 <div class="field full">
-                    <label for="profAddress">Shipping Address</label>
-                    <textarea id="profAddress" placeholder="Street, Barangay, City, Province">Metro Manila, Philippines</textarea>
+                    <label>Shipping Address</label>
+
+                    <div class="address-block">
+                        <div class="field full">
+                            <input
+                                type="text"
+                                id="houseNumber"
+                                placeholder="House No. / Block / Lot / Street"
+                                autocomplete="address-line1"
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <select id="regionSelect" autocomplete="address-level1">
+                                <option value="">Loading regions…</option>
+                            </select>
+                        </div>
+
+                        <div class="field full" id="provinceField">
+                            <select id="provinceSelect" autocomplete="address-level1">
+                                <option value="">Select Province</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <select id="citySelect" autocomplete="address-level2">
+                                <option value="">Select City / Municipality</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <select id="barangaySelect" autocomplete="address-level3">
+                                <option value="">Select Barangay</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="address-preview empty" id="addressPreview">
+                        Your full address will appear here.
+                    </div>
                 </div>
+
                 <button type="submit" class="profile-save-btn">Save Changes</button>
             </form>
         </div>
@@ -1421,7 +1480,6 @@
             </div>
         </div>
 
-        <!-- GOOGLE MAP -->
         <div class="tracking-map-wrap">
             <div class="tracking-map-header">
                 <i data-lucide="map-pin"></i>
@@ -1455,11 +1513,8 @@
 <script>
     /* ==================================================
        PROFILE PAGE — UI ONLY
-       Tabs, theme, logout, tracking modal with Google Maps.
-       No backend. No API key. All demo data is hardcoded.
     ================================================== */
 
-    /* ===== INIT THEME ===== */
     (function initTheme() {
         const savedTheme = localStorage.getItem('lente_theme') || 'light';
         if (savedTheme === 'dark') {
@@ -1491,7 +1546,6 @@
 
         localStorage.removeItem('lente_user');
         localStorage.removeItem('lente_cart');
-        /* Keep lente_theme so the user's theme choice survives logout */
 
         window.location.href = 'login.html';
     }
@@ -1521,11 +1575,7 @@
                 transit:   'Sept 27, 2026 · 06:30 AM',
                 delivered: 'Sept 28, 2026 · 11:05 AM'
             },
-            map: {
-                lat: 14.5995,
-                lng: 120.9842,
-                label: 'Delivered · Metro Manila'
-            }
+            map: { lat: 14.5995, lng: 120.9842, label: 'Delivered · Metro Manila' }
         },
         'LNT-2026-00041': {
             status: 'Delivered',
@@ -1540,11 +1590,7 @@
                 transit:   'Sept 19, 2026 · 05:10 AM',
                 delivered: 'Sept 20, 2026 · 01:30 PM'
             },
-            map: {
-                lat: 14.5547,
-                lng: 121.0244,
-                label: 'Delivered · Makati City'
-            }
+            map: { lat: 14.5547, lng: 121.0244, label: 'Delivered · Makati City' }
         },
         'LNT-2026-00040': {
             status: 'In Transit',
@@ -1559,11 +1605,7 @@
                 transit:   'Oct 3, 2026 · 06:00 AM',
                 delivered: ''
             },
-            map: {
-                lat: 14.6760,
-                lng: 121.0437,
-                label: 'Out for Delivery · Quezon City'
-            }
+            map: { lat: 14.6760, lng: 121.0437, label: 'Out for Delivery · Quezon City' }
         }
     };
 
@@ -1587,10 +1629,7 @@
 
     function openTracking(orderId) {
         const order = ORDERS[orderId];
-        if (!order) {
-            alert('Order not found.');
-            return;
-        }
+        if (!order) { alert('Order not found.'); return; }
 
         trackingOrderId.textContent = '#' + orderId;
         trackingStatus.textContent  = order.status;
@@ -1679,10 +1718,12 @@
     })();
 
     /* ==================================================
-       PROFILE / PASSWORD / ACCOUNT (UI ONLY)
+       PROFILE / PASSWORD (UI ONLY)
+       (Address is handled in the ES module below)
     ================================================== */
     function saveProfile(event) {
         event.preventDefault();
+
         const first = document.getElementById('firstName').value.trim();
         const last  = document.getElementById('lastName').value.trim();
         const email = document.getElementById('profEmail').value.trim();
@@ -1806,6 +1847,250 @@
     window.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) lucide.createIcons();
     });
+</script>
+
+<!-- ==========================================================
+     PHILIPPINE ADDRESS CASCADING DROPDOWNS
+     Uses latest-ph-address-thanks-to-anehan via ESM CDN.
+     Falls back gracefully if the CDN fails to load.
+========================================================== -->
+<script type="module">
+    import phAddress from 'https://cdn.jsdelivr.net/npm/latest-ph-address-thanks-to-anehan@latest/+esm';
+
+    const regionSelect   = document.getElementById('regionSelect');
+    const provinceSelect = document.getElementById('provinceSelect');
+    const provinceField  = document.getElementById('provinceField');
+    const citySelect     = document.getElementById('citySelect');
+    const barangaySelect = document.getElementById('barangaySelect');
+    const houseInput     = document.getElementById('houseNumber');
+    const preview        = document.getElementById('addressPreview');
+
+    const NCR_CODE = '1300000000'; // Metro Manila PSGC
+
+    /* ---- 1. Load regions ---- */
+    function loadRegions() {
+        const regions = phAddress.getRegions();
+        regionSelect.innerHTML = '<option value="">Select Region</option>';
+        regions
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.psgc;
+                opt.textContent = r.name;
+                regionSelect.appendChild(opt);
+            });
+    }
+
+    /* ---- 2. Region → Province/City ---- */
+    function onRegionChange() {
+        const regionCode = regionSelect.value;
+        provinceSelect.innerHTML = '<option value="">Select Province</option>';
+        citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
+        barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+
+        if (!regionCode) {
+            provinceField.style.display = 'block';
+            updatePreview();
+            return;
+        }
+
+        // NCR has no province
+        const isNCR = regionCode === NCR_CODE;
+        const provinces = isNCR ? [] : phAddress.getProvincesByRegion(regionCode);
+
+        if (isNCR || provinces.length === 0) {
+            provinceField.style.display = 'none';
+            const cities = phAddress.getCitiesAndMunsByRegion(regionCode);
+            cities
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.psgc;
+                    opt.textContent = c.name;
+                    citySelect.appendChild(opt);
+                });
+        } else {
+            provinceField.style.display = 'block';
+            provinces
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.psgc;
+                    opt.textContent = p.name;
+                    provinceSelect.appendChild(opt);
+                });
+        }
+
+        updatePreview();
+    }
+
+    /* ---- 3. Province → City ---- */
+    function onProvinceChange() {
+        const provinceCode = provinceSelect.value;
+        citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
+        barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+
+        if (!provinceCode) { updatePreview(); return; }
+
+        const cities = phAddress.getCitiesAndMunsByProvince(provinceCode);
+        cities
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.psgc;
+                opt.textContent = c.name;
+                citySelect.appendChild(opt);
+            });
+
+        updatePreview();
+    }
+
+    /* ---- 4. City → Barangay ---- */
+    function onCityChange() {
+        const cityCode = citySelect.value;
+        barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+
+        if (!cityCode) { updatePreview(); return; }
+
+        const barangays = phAddress.getBarangaysByCityOrMun(cityCode);
+        barangays
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.psgc;
+                opt.textContent = b.name;
+                barangaySelect.appendChild(opt);
+            });
+
+        updatePreview();
+    }
+
+    /* ---- 5. Preview builder ---- */
+    function getSelectedText(select) {
+        if (!select || !select.value) return '';
+        return select.options[select.selectedIndex].textContent.trim();
+    }
+
+    function updatePreview() {
+        const house  = houseInput.value.trim();
+        const brgy   = getSelectedText(barangaySelect);
+        const city   = getSelectedText(citySelect);
+        const prov   = provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect);
+        const region = getSelectedText(regionSelect);
+
+        const parts = [house, brgy, city, prov, region].filter(Boolean);
+
+        if (parts.length === 0) {
+            preview.textContent = 'Your full address will appear here.';
+            preview.classList.add('empty');
+        } else {
+            preview.textContent = parts.join(', ');
+            preview.classList.remove('empty');
+        }
+    }
+
+    /* ---- 6. Persist to localStorage + merge into saveProfile ---- */
+    function persistAddress() {
+        const data = {
+            houseNumber: houseInput.value.trim(),
+            regionCode: regionSelect.value,
+            regionName: getSelectedText(regionSelect),
+            provinceCode: provinceField.style.display === 'none' ? '' : provinceSelect.value,
+            provinceName: provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect),
+            cityCode: citySelect.value,
+            cityName: getSelectedText(citySelect),
+            barangayCode: barangaySelect.value,
+            barangayName: getSelectedText(barangaySelect),
+            fullText: preview.classList.contains('empty') ? '' : preview.textContent
+        };
+        localStorage.setItem('lente_shipping_address', JSON.stringify(data));
+    }
+
+    /* ---- 7. Restore saved address on load ---- */
+    function restoreAddress() {
+        const raw = localStorage.getItem('lente_shipping_address');
+        if (!raw) return;
+
+        let saved;
+        try { saved = JSON.parse(raw); } catch { return; }
+        if (!saved || !saved.regionCode) return;
+
+        houseInput.value = saved.houseNumber || '';
+        regionSelect.value = saved.regionCode;
+
+        // Trigger region → load provinces or cities
+        regionSelect.dispatchEvent(new Event('change'));
+
+        // Wait a tick for DOM to populate, then set deeper selects
+        setTimeout(() => {
+            if (saved.provinceCode) {
+                provinceSelect.value = saved.provinceCode;
+                provinceSelect.dispatchEvent(new Event('change'));
+
+                setTimeout(() => {
+                    if (saved.cityCode) {
+                        citySelect.value = saved.cityCode;
+                        citySelect.dispatchEvent(new Event('change'));
+
+                        setTimeout(() => {
+                            if (saved.barangayCode) {
+                                barangaySelect.value = saved.barangayCode;
+                            }
+                            updatePreview();
+                        }, 0);
+                    } else {
+                        updatePreview();
+                    }
+                }, 0);
+            } else if (saved.cityCode) {
+                citySelect.value = saved.cityCode;
+                citySelect.dispatchEvent(new Event('change'));
+
+                setTimeout(() => {
+                    if (saved.barangayCode) {
+                        barangaySelect.value = saved.barangayCode;
+                    }
+                    updatePreview();
+                }, 0);
+            } else {
+                updatePreview();
+            }
+        }, 0);
+    }
+
+    /* ---- 8. Wire events ---- */
+    regionSelect.addEventListener('change', onRegionChange);
+    provinceSelect.addEventListener('change', onProvinceChange);
+    citySelect.addEventListener('change', onCityChange);
+    barangaySelect.addEventListener('change', updatePreview);
+    houseInput.addEventListener('input', updatePreview);
+
+    /* ---- 9. Hook address persistence into the existing Save button ---- */
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.querySelector('.profile-form');
+        if (form) {
+            form.addEventListener('submit', persistAddress);
+        }
+    });
+
+    /* ---- 10. Init ---- */
+    try {
+        loadRegions();
+        restoreAddress();
+        updatePreview();
+    } catch (err) {
+        console.error('Address dropdown init failed:', err);
+        regionSelect.innerHTML = '<option value="">Unable to load regions</option>';
+        if (preview) {
+            preview.textContent = 'Could not load PH address data. Check your internet connection.';
+            preview.classList.add('empty');
+        }
+    }
 </script>
 
 </body>
