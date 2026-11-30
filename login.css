@@ -25,33 +25,23 @@ body {
 
 .main-header {
     position: relative;
-
     height: 76px;
     padding: 0 5%;
-
     display: flex;
     align-items: center;
 
     background: rgba(255, 255, 255, 0.85);
-
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
 
     border-bottom: 1px solid #eeeeee;
-
     z-index: 100;
 }
 
-
-/* LOGO — perfectly centered */
-
 .logo {
     position: absolute;
-
     left: 50%;
-
     transform: translateX(-50%);
-
     z-index: 10;
 }
 
@@ -60,15 +50,14 @@ body {
     height: auto;
 }
 
+
 /* ==============================
    LOGIN SECTION
 ============================== */
 
 .login-section {
     min-height: calc(100vh - 76px);
-
     padding: 60px 6%;
-
     display: flex;
     align-items: center;
     justify-content: center;
@@ -77,29 +66,28 @@ body {
 
 /* ==============================
    LOGIN CONTAINER (GLASS)
+   Fixed height — card never resizes between panes.
 ============================== */
 
 .login-container {
     width: 100%;
     max-width: 1050px;
 
+    /* LOCKED CARD HEIGHT — key to no resize */
+    height: 740px;
+
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: stretch;
 
-    /* GLASS */
     background: rgba(255, 255, 255, 0.28);
-
     border: 1px solid rgba(255, 255, 255, 0.55);
-
     border-radius: 24px;
-
     overflow: hidden;
 
-    /* GLASS BLUR */
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 
-    /* SOFT SHADOW */
     box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.25),
         inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -107,37 +95,29 @@ body {
 
 
 /* ==============================
-   LOGIN IMAGE — PNG pinned to bottom
+   LOGIN IMAGE — LOCKED SIZE
+   Girl is a CSS background image at fixed height.
+   Never resizes between Sign In / Sign Up.
 ============================== */
 
 .login-image {
     position: relative;
-
-    min-height: 600px;
-
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-
-    overflow: hidden;
-}
-
-.login-image img {
-    position: relative;
-
-    width: 115%;
-    max-width: none;
-    height: auto;
-
-    object-fit: contain;
-    object-position: bottom center;
-
     display: block;
+    align-self: stretch;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
 
-    z-index: 3;
+    background-image: url("images/login-camera.png");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+
+    /* Bigger girl — locked size */
+    background-size: auto 620px;
 }
 
-/* figcaption hidden — remove if you want it back */
+/* Hide any leftover <img>/<figcaption> if present in HTML */
+.login-image img,
 .login-image figcaption {
     display: none;
 }
@@ -145,82 +125,65 @@ body {
 
 /* ==============================
    LOGIN FORM
+   Tighter padding so the Sign Up button always fits.
 ============================== */
 
 .login-form {
-    padding: 60px 55px;
+    padding: 30px 44px;
 
     display: flex;
     flex-direction: column;
-
     justify-content: center;
+
+    overflow-y: auto;
 
     background: rgba(255, 255, 255, 0.25);
 }
 
 .login-label {
     color: #1e0153;
-
     font-size: 11px;
     font-weight: 800;
-
     letter-spacing: 2px;
 }
 
 .login-form h1 {
-    margin-top: 8px;
-    margin-bottom: 10px;
-
+    margin-top: 6px;
+    margin-bottom: 8px;
     color: #0f0a1e;
-
-    font-size: 34px;
+    font-size: 28px;
     font-weight: 800;
-
     line-height: 1.1;
 }
 
 .login-subtitle {
-    margin-bottom: 30px;
-
+    margin-bottom: 18px;
     color: #3d3556;
-
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
 }
 
 
-/* INPUTS */
+/* INPUTS (Sign In) */
 
 .login-form label {
-    margin-bottom: 7px;
-
+    margin-bottom: 5px;
     color: #1c1630;
-
     font-size: 12px;
     font-weight: 700;
 }
 
 .login-form input {
     width: 100%;
-
-    height: 45px;
-
-    margin-bottom: 18px;
-
+    height: 42px;
+    margin-bottom: 12px;
     padding: 0 14px;
-
     border: 1px solid rgba(255, 255, 255, 0.6);
-
     border-radius: 8px;
-
     background: rgba(255, 255, 255, 0.9);
-
     color: #171426;
-
     font-size: 13px;
-
     outline: none;
-
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -238,17 +201,12 @@ body {
 
 .forgot-password {
     align-self: flex-end;
-
-    margin-top: -8px;
-    margin-bottom: 20px;
-
+    margin-top: -4px;
+    margin-bottom: 14px;
     color: #4a4270;
-
     font-size: 11px;
     font-weight: 600;
-
     text-decoration: none;
-
     transition: color 0.2s ease;
 }
 
@@ -257,40 +215,28 @@ body {
 }
 
 
-/* SIGN IN */
+/* SIGN IN / SIGN UP BUTTON */
 
 .signin-button {
     width: 100%;
-
-    height: 45px;
-
+    height: 42px;
     border: none;
-
     border-radius: 8px;
 
-    background: linear-gradient(
-        135deg,
-        #9b6bf2,
-        #22c7e0,
-        #ff7ab8
-    );
-
+    background: linear-gradient(135deg, #9b6bf2, #22c7e0, #ff7ab8);
     color: white;
-
     font-weight: 700;
-
     font-size: 14px;
-
     cursor: pointer;
+
+    flex-shrink: 0;
 
     transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .signin-button:hover {
     opacity: 0.9;
-
     transform: translateY(-1px);
-
     box-shadow: 0 8px 22px rgba(155, 107, 242, 0.35);
 }
 
@@ -299,23 +245,16 @@ body {
 
 .language-select {
     align-self: flex-end;
-
-    margin-top: 15px;
-
-    padding: 6px 10px;
-
+    margin-top: 10px;
+    padding: 5px 10px;
     border: 1px solid rgba(255, 255, 255, 0.6);
-
     border-radius: 7px;
-
     background: rgba(255, 255, 255, 0.9);
-
     color: #3d3556;
-
     font-size: 10px;
     font-weight: 600;
-
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 
@@ -324,27 +263,20 @@ body {
 .login-divider {
     display: flex;
     align-items: center;
-
     gap: 10px;
-
-    margin: 25px 0 15px;
-
+    margin: 14px 0 10px;
     color: #4a4270;
-
     font-size: 10px;
     font-weight: 600;
-
     letter-spacing: 0.5px;
+    flex-shrink: 0;
 }
 
 .login-divider::before,
 .login-divider::after {
     content: "";
-
     flex: 1;
-
     height: 1px;
-
     background: rgba(74, 66, 112, 0.35);
 }
 
@@ -353,67 +285,254 @@ body {
 
 .social-login {
     display: flex;
-
     justify-content: center;
-
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .social-button {
     width: 42px;
-    height: 38px;
-
+    height: 36px;
     border: 1px solid rgba(255, 255, 255, 0.6);
-
     border-radius: 8px;
-
     background: rgba(255, 255, 255, 0.9);
-
     color: #1c1630;
-
     font-weight: 800;
-
     font-size: 14px;
-
     cursor: pointer;
-
     transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .social-button:hover {
     border-color: #9b6bf2;
-
     transform: translateY(-2px);
-
     box-shadow: 0 6px 16px rgba(155, 107, 242, 0.25);
 }
 
 
-/* CREATE ACCOUNT */
+/* CREATE ACCOUNT HINT */
 
 .create-account {
-    margin-top: 25px;
-
+    margin-top: 14px;
     text-align: center;
-
     color: #3d3556;
-
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
+    flex-shrink: 0;
 }
 
 .create-account a {
     color: #1f0058;
-
     font-weight: 700;
-
     text-decoration: none;
-
     transition: color 0.2s ease;
 }
 
 .create-account a:hover {
     color: #ff5ba6;
+}
+
+
+/* ==============================
+   AUTH TABS — ALWAYS VISIBLE
+============================== */
+
+.auth-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    flex-shrink: 0;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #3d3556;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.auth-tab:hover {
+    color: #4a1e8a;
+}
+
+.auth-tab.active {
+    background: linear-gradient(135deg, #9b6bf2, #22c7e0, #ff7ab8);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(155, 107, 242, 0.35);
+}
+
+
+/* ==============================
+   AUTH PANES
+============================== */
+
+.auth-pane {
+    display: none;
+    animation: paneFade 0.3s ease;
+}
+
+.auth-pane.active {
+    display: block !important;
+}
+
+@keyframes paneFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ==============================
+   SIGN UP FORM — COMPACT
+   Everything shrunk so the button fits inside the fixed card.
+============================== */
+
+.signup-form label {
+    margin-bottom: 4px;
+    color: #1c1630;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: block;
+}
+
+.signup-form input[type="text"],
+.signup-form input[type="email"],
+.signup-form input[type="password"] {
+    width: 100%;
+    height: 38px;
+    margin-bottom: 8px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #171426;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.signup-form input::placeholder {
+    color: #8a83a0;
+}
+
+.signup-form input:focus {
+    border-color: #9b6bf2;
+    box-shadow: 0 0 0 3px rgba(155, 107, 242, 0.18);
+}
+
+
+/* TERMS CHECKBOX */
+
+.terms-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 2px 0 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #3d3556;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+}
+
+.terms-check input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.terms-check .terms-box {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 5px;
+    border: 2px solid rgba(155, 107, 242, 0.45);
+    background: rgba(255, 255, 255, 0.9);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.terms-check .terms-box::after {
+    content: "";
+    width: 4px;
+    height: 8px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transform-origin: center;
+    transition: transform 0.2s ease;
+    margin-top: -2px;
+}
+
+.terms-check input:checked + .terms-box {
+    background: linear-gradient(135deg, #9b6bf2, #22c7e0, #ff7ab8);
+    border-color: transparent;
+    box-shadow: 0 0 12px rgba(155, 107, 242, 0.35);
+}
+
+.terms-check input:checked + .terms-box::after {
+    transform: rotate(45deg) scale(1);
+}
+
+.terms-check:hover .terms-box {
+    border-color: #6b3fb8;
+}
+
+.terms-check a {
+    color: #4a1e8a;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.terms-check a:hover {
+    color: #ff5ba6;
+}
+
+
+/* LINK BUTTONS */
+
+.link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 800;
+    color: #1f0058;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.link-btn:hover {
+    color: #ff5ba6;
+}
+
+
+/* HIDE SCROLLBAR INSIDE FORM */
+
+.login-form::-webkit-scrollbar {
+    width: 0;
+    height: 0;
 }
 
 
@@ -429,13 +548,54 @@ body {
 
     .login-container {
         grid-template-columns: 1fr;
+        height: auto;
+        min-height: auto;
     }
 
     .login-image {
         min-height: 280px;
+        max-height: 300px;
+        background-size: auto 260px;
+        background-position: center bottom;
     }
 
     .login-form {
-        padding: 40px 30px;
+        padding: 32px 24px;
+        overflow-y: visible;
+    }
+
+    .login-form h1 {
+        font-size: 26px;
+    }
+
+    .login-subtitle {
+        margin-bottom: 16px;
+        font-size: 12.5px;
+    }
+
+    .login-form input {
+        height: 42px;
+        margin-bottom: 12px;
+    }
+
+    .auth-tabs {
+        margin-bottom: 16px;
+    }
+
+    .signup-form input {
+        height: 40px;
+        margin-bottom: 10px;
+    }
+
+    .language-select {
+        margin-top: 10px;
+    }
+
+    .login-divider {
+        margin: 12px 0 10px;
+    }
+
+    .create-account {
+        margin-top: 12px;
     }
 }
