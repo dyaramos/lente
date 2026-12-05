@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="search.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
-    <script src="auth.js"></script>
     <style>
         /* ==================================================
            PROFILE PAGE — Lente
@@ -962,37 +961,37 @@
 <!-- ================= MAIN HEADER ================= -->
 <header class="main-header">
     <nav class="main-nav">
-        <a href="index.html">Home</a>
+        <a href="/">Home</a>
         <div class="nav-dropdown">
-            <a href="shop.html">Shop ▾</a>
+            <a href="/shop">Shop ▾</a>
             <div class="dropdown-menu">
-                <a href="shop.html">All Products</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#digicam">Digicam</a>
-                <a href="shop.html#film">Film</a>
-                <a href="shop.html#action">Action Camera</a>
-                <a href="shop.html#accessories">Accessories</a>
+                <a href="/shop">All Products</a>
+                <a href="/shop#dslr">DSLR</a>
+                <a href="/shop#mirrorless">Mirrorless</a>
+                <a href="/shop#digicam">Digicam</a>
+                <a href="/shop#film">Film</a>
+                <a href="/shop#action">Action Camera</a>
+                <a href="/shop#accessories">Accessories</a>
             </div>
         </div>
         <div class="nav-dropdown">
-            <a href="index.html#brand">Brands ▾</a>
+            <a href="/#brand">Brands ▾</a>
             <div class="dropdown-menu">
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="kodak.html">Kodak</a>
-                <a href="gopro.html">GoPro</a>
-                <a href="dji.html">DJI</a>
-                <a href="samsung.html">Samsung</a>
+                <a href="/canon">Canon</a>
+                <a href="/sony">Sony</a>
+                <a href="/nikon">Nikon</a>
+                <a href="/fujifilm">Fujifilm</a>
+                <a href="/kodak">Kodak</a>
+                <a href="/gopro">GoPro</a>
+                <a href="/dji">DJI</a>
+                <a href="/samsung">Samsung</a>
             </div>
         </div>
-        <a href="index.html#collections">Best Sellers</a>
-        <a href="index.html#about">About</a>
+        <a href="/#collections">Best Sellers</a>
+        <a href="/#about">About</a>
     </nav>
 
-    <a href="index.html" class="logo">
+    <a href="/" class="logo">
         <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
         <img src="images/logotext2.png" alt="Lente" class="logo-img logo-light">
     </a>
@@ -1001,10 +1000,10 @@
         <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Search">
             <i data-lucide="search"></i>
         </button>
-        <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile">
+        <a href="/profile" class="icon-btn active-profile" aria-label="Profile">
             <i data-lucide="user-round"></i>
         </a>
-        <a href="cart.html" class="cart-btn">
+        <a href="/cart" class="cart-btn">
             <i data-lucide="shopping-cart"></i>
             <span>3 Items</span>
         </a>
@@ -1022,19 +1021,21 @@
 
 <!-- ================= BREADCRUMB ================= -->
 <nav class="breadcrumb">
-    <span><a href="index.html">Home</a> / <span class="current">My Profile</span></span>
+    <span><a href="/">Home</a> / <span class="current">My Profile</span></span>
 </nav>
 
 <main>
 
 <!-- ================= PROFILE HERO ================= -->
 <section class="profile-hero">
-    <div class="profile-avatar-lg" id="avatarInitials">JD</div>
+    <div class="profile-avatar-lg" id="avatarInitials">
+        {{ user['name'][0] | upper }}
+    </div>
 
     <div class="profile-hero-info">
         <span class="profile-label">MY ACCOUNT</span>
-        <h1 id="profileName">Juan Dela Cruz</h1>
-        <p><strong id="profileEmail">hello@lente.com</strong> · Member since 2024</p>
+        <h1 id="profileName">{{ user['name'] }}</h1>
+        <p><strong id="profileEmail">{{ user['email'] }}</strong> · Member since 2026</p>
 
         <div class="profile-hero-stats">
             <div class="profile-hero-stat">
@@ -1080,10 +1081,10 @@
         </button>
 
         <div class="sidebar-logout">
-            <button class="profile-tab-btn" onclick="handleLogout()">
+            <a href="/logout" class="profile-tab-btn" style="text-decoration: none;">
                 <i data-lucide="log-out"></i>
                 <span>Log Out</span>
-            </button>
+            </a>
         </div>
     </aside>
 
@@ -1098,19 +1099,19 @@
             <form class="profile-form" onsubmit="saveProfile(event)">
                 <div class="field">
                     <label for="firstName">First Name</label>
-                    <input type="text" id="firstName" value="Juan" required>
+                    <input type="text" id="firstName" value="{{ user['name'].split(' ')[0] }}" required>
                 </div>
                 <div class="field">
                     <label for="lastName">Last Name</label>
-                    <input type="text" id="lastName" value="Dela Cruz" required>
+                    <input type="text" id="lastName" value="{% if user['name'].split(' ')|length > 1 %}{{ user['name'].split(' ')[1:] | join(' ') }}{% endif %}">
                 </div>
                 <div class="field">
                     <label for="profEmail">Email Address</label>
-                    <input type="email" id="profEmail" value="hello@lente.com" required>
+                    <input type="email" id="profEmail" value="{{ user['email'] }}" required>
                 </div>
                 <div class="field">
                     <label for="profPhone">Phone Number</label>
-                    <input type="tel" id="profPhone" value="+63 912 345 6789">
+                    <input type="tel" id="profPhone" value="">
                 </div>
 
                 <!-- ==========================================
@@ -1295,7 +1296,7 @@
                     <h4>Nikon Z8</h4>
                     <p>Mirrorless · ₱189,999</p>
                 </div>
-                <button class="action-btn" onclick="location.href='product_detail.html?id=nikon-z8'">View Product</button>
+                <button class="action-btn" onclick="location.href='/product_detail?id=nikon-z8'">View Product</button>
             </div>
 
             <div class="setting-row">
@@ -1303,7 +1304,7 @@
                     <h4>Sony Alpha 7 IV</h4>
                     <p>Mirrorless · ₱129,999</p>
                 </div>
-                <button class="action-btn" onclick="location.href='product_detail.html?id=sony-a7-iv'">View Product</button>
+                <button class="action-btn" onclick="location.href='/product_detail?id=sony-a7-iv'">View Product</button>
             </div>
 
             <div class="setting-row">
@@ -1311,7 +1312,7 @@
                     <h4>Fujifilm Instax Mini 12</h4>
                     <p>Film · ₱8,999</p>
                 </div>
-                <button class="action-btn" onclick="location.href='product_detail.html?id=fujifilm-instax-mini-12'">View Product</button>
+                <button class="action-btn" onclick="location.href='/product_detail?id=fujifilm-instax-mini-12'">View Product</button>
             </div>
         </div>
 
@@ -1343,10 +1344,10 @@
                         <h4>Log Out</h4>
                         <p>Sign out of your Lente account on this device.</p>
                     </div>
-                    <button class="logout-btn-full" onclick="handleLogout()">
+                    <a href="/logout" class="logout-btn-full" style="text-decoration: none;">
                         <i data-lucide="log-out"></i>
                         Log Out
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -1384,24 +1385,24 @@
         </div>
         <div class="footer-column">
             <h3>Customer Service</h3>
-            <a href="contact.html">Contact Us</a>
-            <a href="shipping.html">Shipping Information</a>
-            <a href="returns.html">Returns &amp; Refunds</a>
-            <a href="faqs.html">FAQs</a>
+            <a href="/contact">Contact Us</a>
+            <a href="/shipping">Shipping Information</a>
+            <a href="/returns">Returns &amp; Refunds</a>
+            <a href="/faqs">FAQs</a>
         </div>
         <div class="footer-column">
             <h3>Shop</h3>
-            <a href="shop.html">All Products</a>
-            <a href="index.html#best-selling">Best Selling</a>
-            <a href="shop.html">New Arrivals</a>
-            <a href="shop.html#accessories">Camera Accessories</a>
+            <a href="/shop">All Products</a>
+            <a href="/#best-selling">Best Selling</a>
+            <a href="/shop">New Arrivals</a>
+            <a href="/shop#accessories">Camera Accessories</a>
         </div>
         <div class="footer-column">
             <h3>About Lente</h3>
-            <a href="index.html#about">About Us</a>
-            <a href="our-story.html">Our Story</a>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="terms.html">Terms &amp; Conditions</a>
+            <a href="/#about">About Us</a>
+            <a href="/our-story">Our Story</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms &amp; Conditions</a>
         </div>
         <div class="footer-column footer-social">
             <h3>Follow Us</h3>
@@ -1423,8 +1424,8 @@
         <p>© 2026 Lente. All Rights Reserved.</p>
         <div class="footer-bottom-links">
             <a href="#top">Back to Top ↑</a>
-            <a href="privacy.html">Privacy</a>
-            <a href="terms.html">Terms</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
         </div>
     </div>
 </footer>
@@ -1440,14 +1441,14 @@
         <div class="search-body" id="searchBody">
             <div class="search-quick">
                 <span>Popular Searches</span>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#action">Action Cameras</a>
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="shop.html#accessories">Accessories</a>
+                <a href="/shop#mirrorless">Mirrorless</a>
+                <a href="/shop#dslr">DSLR</a>
+                <a href="/shop#action">Action Cameras</a>
+                <a href="/canon">Canon</a>
+                <a href="/sony">Sony</a>
+                <a href="/nikon">Nikon</a>
+                <a href="/fujifilm">Fujifilm</a>
+                <a href="/shop#accessories">Accessories</a>
             </div>
         </div>
     </div>
@@ -1511,10 +1512,6 @@
 
 <!-- ================= SCRIPTS ================= -->
 <script>
-    /* ==================================================
-       PROFILE PAGE — UI ONLY
-    ================================================== */
-
     (function initTheme() {
         const savedTheme = localStorage.getItem('lente_theme') || 'light';
         if (savedTheme === 'dark') {
@@ -1522,7 +1519,6 @@
         }
     })();
 
-    /* ===== TAB SWITCHING ===== */
     const tabBtns = document.querySelectorAll('.profile-tab-btn[data-tab]');
     const panels  = document.querySelectorAll('.profile-panel');
 
@@ -1537,22 +1533,6 @@
         });
     });
 
-    /* ==================================================
-       LOGOUT (UI ONLY)
-    ================================================== */
-    function handleLogout() {
-        const confirmed = confirm('Log out of your Lente account?');
-        if (!confirmed) return;
-
-        localStorage.removeItem('lente_user');
-        localStorage.removeItem('lente_cart');
-
-        window.location.href = 'login.html';
-    }
-
-    /* ==================================================
-       ORDER TRACKING — UI ONLY, HARDCODED DEMO DATA
-    ================================================== */
     const ORDER_STEPS = [
         { key: 'confirmed', label: 'Order Confirmed',  desc: 'We received your order and payment.' },
         { key: 'packed',    label: 'Packed',           desc: 'Your items were carefully packed.' },
@@ -1563,48 +1543,21 @@
 
     const ORDERS = {
         'LNT-2026-00042': {
-            status: 'Delivered',
-            eta: 'Delivered Sept 28, 2026',
-            courier: 'LBC Express',
-            tracking: 'LBC-2026-88101',
+            status: 'Delivered', eta: 'Delivered Sept 28, 2026', courier: 'LBC Express', tracking: 'LBC-2026-88101',
             currentStep: 'delivered',
-            stepDates: {
-                confirmed: 'Sept 25, 2026 · 09:12 AM',
-                packed:    'Sept 25, 2026 · 02:40 PM',
-                shipped:   'Sept 26, 2026 · 08:15 AM',
-                transit:   'Sept 27, 2026 · 06:30 AM',
-                delivered: 'Sept 28, 2026 · 11:05 AM'
-            },
+            stepDates: { confirmed: 'Sept 25, 2026 · 09:12 AM', packed: 'Sept 25, 2026 · 02:40 PM', shipped: 'Sept 26, 2026 · 08:15 AM', transit: 'Sept 27, 2026 · 06:30 AM', delivered: 'Sept 28, 2026 · 11:05 AM' },
             map: { lat: 14.5995, lng: 120.9842, label: 'Delivered · Metro Manila' }
         },
         'LNT-2026-00041': {
-            status: 'Delivered',
-            eta: 'Delivered Sept 20, 2026',
-            courier: 'J&T Express',
-            tracking: 'JT-2026-77302',
+            status: 'Delivered', eta: 'Delivered Sept 20, 2026', courier: 'J&T Express', tracking: 'JT-2026-77302',
             currentStep: 'delivered',
-            stepDates: {
-                confirmed: 'Sept 17, 2026 · 10:00 AM',
-                packed:    'Sept 17, 2026 · 03:20 PM',
-                shipped:   'Sept 18, 2026 · 07:45 AM',
-                transit:   'Sept 19, 2026 · 05:10 AM',
-                delivered: 'Sept 20, 2026 · 01:30 PM'
-            },
+            stepDates: { confirmed: 'Sept 17, 2026 · 10:00 AM', packed: 'Sept 17, 2026 · 03:20 PM', shipped: 'Sept 18, 2026 · 07:45 AM', transit: 'Sept 19, 2026 · 05:10 AM', delivered: 'Sept 20, 2026 · 01:30 PM' },
             map: { lat: 14.5547, lng: 121.0244, label: 'Delivered · Makati City' }
         },
         'LNT-2026-00040': {
-            status: 'In Transit',
-            eta: 'Oct 4 – Oct 6, 2026',
-            courier: 'LBC Express',
-            tracking: 'LBC-2026-88214',
+            status: 'In Transit', eta: 'Oct 4 – Oct 6, 2026', courier: 'LBC Express', tracking: 'LBC-2026-88214',
             currentStep: 'transit',
-            stepDates: {
-                confirmed: 'Oct 1, 2026 · 08:45 AM',
-                packed:    'Oct 1, 2026 · 04:10 PM',
-                shipped:   'Oct 2, 2026 · 09:30 AM',
-                transit:   'Oct 3, 2026 · 06:00 AM',
-                delivered: ''
-            },
+            stepDates: { confirmed: 'Oct 1, 2026 · 08:45 AM', packed: 'Oct 1, 2026 · 04:10 PM', shipped: 'Oct 2, 2026 · 09:30 AM', transit: 'Oct 3, 2026 · 06:00 AM', delivered: '' },
             map: { lat: 14.6760, lng: 121.0437, label: 'Out for Delivery · Quezon City' }
         }
     };
@@ -1630,7 +1583,6 @@
     function openTracking(orderId) {
         const order = ORDERS[orderId];
         if (!order) { alert('Order not found.'); return; }
-
         trackingOrderId.textContent = '#' + orderId;
         trackingStatus.textContent  = order.status;
         trackingEta.textContent     = order.eta;
@@ -1642,7 +1594,6 @@
             trackingIframe.src = 'about:blank';
             setTimeout(() => { trackingIframe.src = urls.embed; }, 40);
             trackingMapLink.href = urls.link;
-            trackingMapLink.textContent = 'Open in Google Maps →';
             trackingMapLabel.textContent = order.map.label || 'Live Location';
         }
 
@@ -1653,17 +1604,12 @@
             let state = '';
             if (i < safeIdx) state = 'done';
             else if (i === safeIdx) state = 'current';
-
             const date = order.stepDates[step.key] || '';
             const desc = state === '' ? 'Pending' : (date || step.desc);
-
             return `
                 <div class="track-step ${state}">
                     <div class="track-dot"><span>✓</span></div>
-                    <div class="track-content">
-                        <h4>${step.label}</h4>
-                        <p>${desc}</p>
-                    </div>
+                    <div class="track-content"><h4>${step.label}</h4><p>${desc}</p></div>
                 </div>
             `;
         }).join('');
@@ -1682,16 +1628,10 @@
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && trackingOverlay.classList.contains('active')) {
-            closeTracking();
-        }
+        if (e.key === 'Escape' && trackingOverlay.classList.contains('active')) closeTracking();
     });
 
-    /* ==================================================
-       THEME TOGGLE
-    ================================================== */
     const themeBtns = document.querySelectorAll('.theme-toggle-btn');
-
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const theme = btn.dataset.theme;
@@ -1705,7 +1645,6 @@
                 document.body.classList.remove('theme-dark');
                 localStorage.setItem('lente_theme', 'light');
             }
-
             if (window.lucide) lucide.createIcons();
         });
     });
@@ -1717,38 +1656,25 @@
         });
     })();
 
-    /* ==================================================
-       PROFILE / PASSWORD (UI ONLY)
-       (Address is handled in the ES module below)
-    ================================================== */
     function saveProfile(event) {
         event.preventDefault();
-
         const first = document.getElementById('firstName').value.trim();
         const last  = document.getElementById('lastName').value.trim();
         const email = document.getElementById('profEmail').value.trim();
 
         document.getElementById('profileName').textContent  = first + ' ' + last;
         document.getElementById('profileEmail').textContent = email;
-        document.getElementById('avatarInitials').textContent =
-            (first.charAt(0) + last.charAt(0)).toUpperCase();
+        document.getElementById('avatarInitials').textContent = (first.charAt(0) + last.charAt(0)).toUpperCase();
 
-        alert('Profile saved successfully!');
+        alert('Profile saved successfully! (Frontend only demo)');
     }
 
     function changePassword(event) {
         event.preventDefault();
         const newPass  = document.getElementById('newPassword').value;
         const confPass = document.getElementById('confPassword').value;
-
-        if (newPass.length < 8) {
-            alert('New password must be at least 8 characters.');
-            return;
-        }
-        if (newPass !== confPass) {
-            alert('Passwords do not match.');
-            return;
-        }
+        if (newPass.length < 8) { alert('New password must be at least 8 characters.'); return; }
+        if (newPass !== confPass) { alert('Passwords do not match.'); return; }
         alert('Password updated successfully!');
         event.target.reset();
     }
@@ -1762,74 +1688,51 @@
     const reducedMotionToggle = document.getElementById('reducedMotion');
     if (reducedMotionToggle) {
         reducedMotionToggle.addEventListener('change', (e) => {
-            document.documentElement.style.scrollBehavior =
-                e.target.checked ? 'auto' : 'smooth';
+            document.documentElement.style.scrollBehavior = e.target.checked ? 'auto' : 'smooth';
         });
     }
 
-    /* ==================================================
-       SEARCH OVERLAY
-    ================================================== */
     const searchDatabase = [
-        { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: 'product_detail.html?id=canon-eos-r50' },
-        { name: 'Sony ZV-E10 II', category: 'Vlog', price: '₱54,999', image: 'images/products/sony-zv-e10-ii.png', url: 'product_detail.html?id=sony-zv-e10-ii' },
-        { name: 'Nikon Z50', category: 'Mirrorless', price: '₱49,999', image: 'images/products/nikon-z50.png', url: 'product_detail.html?id=nikon-z50' },
-        { name: 'Fujifilm X100VI', category: 'Digicam', price: '₱89,999', image: 'images/products/fujifilm-x100vi.png', url: 'product_detail.html?id=fujifilm-x100vi' },
-        { name: 'KODAK PIXPRO FZ55', category: 'Digicam', price: '₱12,999', image: 'images/products/kodak-pixpro-fz55.png', url: 'product_detail.html?id=kodak-pixpro-fz55' },
-        { name: 'GoPro HERO13 Black', category: 'Action', price: '₱22,999', image: 'images/products/gopro-hero13-black.png', url: 'product_detail.html?id=gopro-hero13-black' },
-        { name: 'DJI Osmo Action', category: 'Action', price: '₱19,999', image: 'images/products/dji-osmo-action.png', url: 'product_detail.html?id=dji-osmo-action' }
+        { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: '/product_detail?id=canon-eos-r50' },
+        { name: 'Sony ZV-E10 II', category: 'Vlog', price: '₱54,999', image: 'images/products/sony-zv-e10-ii.png', url: '/product_detail?id=sony-zv-e10-ii' },
+        { name: 'Nikon Z50', category: 'Mirrorless', price: '₱49,999', image: 'images/products/nikon-z50.png', url: '/product_detail?id=nikon-z50' }
     ];
 
     const searchOverlay = document.getElementById('searchOverlay');
     const searchInput   = document.getElementById('searchInput');
     const searchBody    = document.getElementById('searchBody');
 
-    function openSearch() {
-        if (!searchOverlay) return;
-        searchOverlay.classList.add('active');
-        setTimeout(() => searchInput.focus(), 100);
-    }
-    function closeSearch() {
-        if (!searchOverlay) return;
-        searchOverlay.classList.remove('active');
-        searchInput.value = '';
-        resetSearchBody();
-    }
+    function openSearch() { if (!searchOverlay) return; searchOverlay.classList.add('active'); setTimeout(() => searchInput.focus(), 100); }
+    function closeSearch() { if (!searchOverlay) return; searchOverlay.classList.remove('active'); searchInput.value = ''; resetSearchBody(); }
+    
     function resetSearchBody() {
         if (!searchBody) return;
         searchBody.innerHTML = `
             <div class="search-quick">
                 <span>Popular Searches</span>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#action">Action Cameras</a>
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="shop.html#accessories">Accessories</a>
+                <a href="/shop#mirrorless">Mirrorless</a>
+                <a href="/shop#dslr">DSLR</a>
+                <a href="/shop#action">Action Cameras</a>
+                <a href="/canon">Canon</a>
+                <a href="/sony">Sony</a>
+                <a href="/nikon">Nikon</a>
+                <a href="/fujifilm">Fujifilm</a>
+                <a href="/shop#accessories">Accessories</a>
             </div>
         `;
     }
+    
     function runSearch(query) {
         query = query.toLowerCase().trim();
         if (!query) { resetSearchBody(); return; }
-        const results = searchDatabase.filter(p =>
-            p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)
-        );
-        if (results.length === 0) {
-            searchBody.innerHTML = `<p class="search-empty">No products found for "<strong>${query}</strong>"</p>`;
-            return;
-        }
+        const results = searchDatabase.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+        if (results.length === 0) { searchBody.innerHTML = `<p class="search-empty">No products found for "<strong>${query}</strong>"</p>`; return; }
         searchBody.innerHTML = `
             <div class="search-section-label">${results.length} Result${results.length > 1 ? 's' : ''}</div>
             ${results.map(p => `
                 <a href="${p.url}" class="search-result">
                     <div class="search-result-img"><img src="${p.image}" alt="${p.name}"></div>
-                    <div class="search-result-info">
-                        <h4>${p.name}</h4>
-                        <p>${p.category}</p>
-                    </div>
+                    <div class="search-result-info"><h4>${p.name}</h4><p>${p.category}</p></div>
                     <div class="search-result-price">${p.price}</div>
                 </a>
             `).join('')}
@@ -1837,22 +1740,14 @@
     }
 
     if (searchInput) searchInput.addEventListener('input', (e) => runSearch(e.target.value));
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && searchOverlay && searchOverlay.classList.contains('active')) closeSearch();
-    });
-    if (searchOverlay) searchOverlay.addEventListener('click', (e) => {
-        if (e.target === searchOverlay) closeSearch();
-    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && searchOverlay && searchOverlay.classList.contains('active')) closeSearch(); });
+    if (searchOverlay) searchOverlay.addEventListener('click', (e) => { if (e.target === searchOverlay) closeSearch(); });
 
-    window.addEventListener('DOMContentLoaded', () => {
-        if (window.lucide) lucide.createIcons();
-    });
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
 </script>
 
 <!-- ==========================================================
      PHILIPPINE ADDRESS CASCADING DROPDOWNS
-     Uses latest-ph-address-thanks-to-anehan via ESM CDN.
-     Falls back gracefully if the CDN fails to load.
 ========================================================== -->
 <script type="module">
     import phAddress from 'https://cdn.jsdelivr.net/npm/latest-ph-address-thanks-to-anehan@latest/+esm';
@@ -1867,110 +1762,67 @@
 
     const NCR_CODE = '1300000000'; // Metro Manila PSGC
 
-    /* ---- 1. Load regions ---- */
     function loadRegions() {
         const regions = phAddress.getRegions();
         regionSelect.innerHTML = '<option value="">Select Region</option>';
-        regions
-            .slice()
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .forEach(r => {
-                const opt = document.createElement('option');
-                opt.value = r.psgc;
-                opt.textContent = r.name;
-                regionSelect.appendChild(opt);
-            });
+        regions.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.psgc; opt.textContent = r.name; regionSelect.appendChild(opt);
+        });
     }
 
-    /* ---- 2. Region → Province/City ---- */
     function onRegionChange() {
         const regionCode = regionSelect.value;
         provinceSelect.innerHTML = '<option value="">Select Province</option>';
         citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
 
-        if (!regionCode) {
-            provinceField.style.display = 'block';
-            updatePreview();
-            return;
-        }
-
-        // NCR has no province
+        if (!regionCode) { provinceField.style.display = 'block'; updatePreview(); return; }
         const isNCR = regionCode === NCR_CODE;
         const provinces = isNCR ? [] : phAddress.getProvincesByRegion(regionCode);
 
         if (isNCR || provinces.length === 0) {
             provinceField.style.display = 'none';
             const cities = phAddress.getCitiesAndMunsByRegion(regionCode);
-            cities
-                .slice()
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.psgc;
-                    opt.textContent = c.name;
-                    citySelect.appendChild(opt);
-                });
+            cities.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.psgc; opt.textContent = c.name; citySelect.appendChild(opt);
+            });
         } else {
             provinceField.style.display = 'block';
-            provinces
-                .slice()
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .forEach(p => {
-                    const opt = document.createElement('option');
-                    opt.value = p.psgc;
-                    opt.textContent = p.name;
-                    provinceSelect.appendChild(opt);
-                });
+            provinces.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.psgc; opt.textContent = p.name; provinceSelect.appendChild(opt);
+            });
         }
-
         updatePreview();
     }
 
-    /* ---- 3. Province → City ---- */
     function onProvinceChange() {
         const provinceCode = provinceSelect.value;
         citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
-
         if (!provinceCode) { updatePreview(); return; }
-
         const cities = phAddress.getCitiesAndMunsByProvince(provinceCode);
-        cities
-            .slice()
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.psgc;
-                opt.textContent = c.name;
-                citySelect.appendChild(opt);
-            });
-
+        cities.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.psgc; opt.textContent = c.name; citySelect.appendChild(opt);
+        });
         updatePreview();
     }
 
-    /* ---- 4. City → Barangay ---- */
     function onCityChange() {
         const cityCode = citySelect.value;
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
-
         if (!cityCode) { updatePreview(); return; }
-
         const barangays = phAddress.getBarangaysByCityOrMun(cityCode);
-        barangays
-            .slice()
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .forEach(b => {
-                const opt = document.createElement('option');
-                opt.value = b.psgc;
-                opt.textContent = b.name;
-                barangaySelect.appendChild(opt);
-            });
-
+        barangays.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b.psgc; opt.textContent = b.name; barangaySelect.appendChild(opt);
+        });
         updatePreview();
     }
 
-    /* ---- 5. Preview builder ---- */
     function getSelectedText(select) {
         if (!select || !select.value) return '';
         return select.options[select.selectedIndex].textContent.trim();
@@ -1982,7 +1834,6 @@
         const city   = getSelectedText(citySelect);
         const prov   = provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect);
         const region = getSelectedText(regionSelect);
-
         const parts = [house, brgy, city, prov, region].filter(Boolean);
 
         if (parts.length === 0) {
@@ -1994,91 +1845,65 @@
         }
     }
 
-    /* ---- 6. Persist to localStorage + merge into saveProfile ---- */
     function persistAddress() {
         const data = {
             houseNumber: houseInput.value.trim(),
-            regionCode: regionSelect.value,
-            regionName: getSelectedText(regionSelect),
+            regionCode: regionSelect.value, regionName: getSelectedText(regionSelect),
             provinceCode: provinceField.style.display === 'none' ? '' : provinceSelect.value,
             provinceName: provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect),
-            cityCode: citySelect.value,
-            cityName: getSelectedText(citySelect),
-            barangayCode: barangaySelect.value,
-            barangayName: getSelectedText(barangaySelect),
+            cityCode: citySelect.value, cityName: getSelectedText(citySelect),
+            barangayCode: barangaySelect.value, barangayName: getSelectedText(barangaySelect),
             fullText: preview.classList.contains('empty') ? '' : preview.textContent
         };
         localStorage.setItem('lente_shipping_address', JSON.stringify(data));
     }
 
-    /* ---- 7. Restore saved address on load ---- */
     function restoreAddress() {
         const raw = localStorage.getItem('lente_shipping_address');
         if (!raw) return;
-
-        let saved;
-        try { saved = JSON.parse(raw); } catch { return; }
+        let saved; try { saved = JSON.parse(raw); } catch { return; }
         if (!saved || !saved.regionCode) return;
 
         houseInput.value = saved.houseNumber || '';
         regionSelect.value = saved.regionCode;
-
-        // Trigger region → load provinces or cities
         regionSelect.dispatchEvent(new Event('change'));
 
-        // Wait a tick for DOM to populate, then set deeper selects
         setTimeout(() => {
             if (saved.provinceCode) {
                 provinceSelect.value = saved.provinceCode;
                 provinceSelect.dispatchEvent(new Event('change'));
-
                 setTimeout(() => {
                     if (saved.cityCode) {
                         citySelect.value = saved.cityCode;
                         citySelect.dispatchEvent(new Event('change'));
-
                         setTimeout(() => {
-                            if (saved.barangayCode) {
-                                barangaySelect.value = saved.barangayCode;
-                            }
+                            if (saved.barangayCode) barangaySelect.value = saved.barangayCode;
                             updatePreview();
                         }, 0);
-                    } else {
-                        updatePreview();
-                    }
+                    } else updatePreview();
                 }, 0);
             } else if (saved.cityCode) {
                 citySelect.value = saved.cityCode;
                 citySelect.dispatchEvent(new Event('change'));
-
                 setTimeout(() => {
-                    if (saved.barangayCode) {
-                        barangaySelect.value = saved.barangayCode;
-                    }
+                    if (saved.barangayCode) barangaySelect.value = saved.barangayCode;
                     updatePreview();
                 }, 0);
-            } else {
-                updatePreview();
-            }
+            } else updatePreview();
         }, 0);
     }
 
-    /* ---- 8. Wire events ---- */
     regionSelect.addEventListener('change', onRegionChange);
     provinceSelect.addEventListener('change', onProvinceChange);
     citySelect.addEventListener('change', onCityChange);
     barangaySelect.addEventListener('change', updatePreview);
     houseInput.addEventListener('input', updatePreview);
 
-    /* ---- 9. Hook address persistence into the existing Save button ---- */
     document.addEventListener('DOMContentLoaded', () => {
         const form = document.querySelector('.profile-form');
-        if (form) {
-            form.addEventListener('submit', persistAddress);
-        }
+        if (form) form.addEventListener('submit', persistAddress);
     });
 
-    /* ---- 10. Init ---- */
     try {
         loadRegions();
         restoreAddress();

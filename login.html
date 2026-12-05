@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="search.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
-    <script src="auth.js"></script>
 </head>
 
 <body id="top">
@@ -18,37 +17,37 @@
     <!-- HEADER (same as profile) -->
     <header class="main-header">
         <nav class="main-nav">
-            <a href="index.html">Home</a>
+            <a href="/">Home</a>
             <div class="nav-dropdown">
-                <a href="shop.html">Shop ▾</a>
+                <a href="/shop">Shop ▾</a>
                 <div class="dropdown-menu">
-                    <a href="shop.html">All Products</a>
-                    <a href="shop.html#dslr">DSLR</a>
-                    <a href="shop.html#mirrorless">Mirrorless</a>
-                    <a href="shop.html#digicam">Digicam</a>
-                    <a href="shop.html#film">Film</a>
-                    <a href="shop.html#action">Action Camera</a>
-                    <a href="shop.html#accessories">Accessories</a>
+                    <a href="/shop">All Products</a>
+                    <a href="/shop#dslr">DSLR</a>
+                    <a href="/shop#mirrorless">Mirrorless</a>
+                    <a href="/shop#digicam">Digicam</a>
+                    <a href="/shop#film">Film</a>
+                    <a href="/shop#action">Action Camera</a>
+                    <a href="/shop#accessories">Accessories</a>
                 </div>
             </div>
             <div class="nav-dropdown">
-                <a href="index.html#brand">Brands ▾</a>
+                <a href="/#brand">Brands ▾</a>
                 <div class="dropdown-menu">
-                    <a href="canon.html">Canon</a>
-                    <a href="sony.html">Sony</a>
-                    <a href="nikon.html">Nikon</a>
-                    <a href="fujifilm.html">Fujifilm</a>
-                    <a href="kodak.html">Kodak</a>
-                    <a href="gopro.html">GoPro</a>
-                    <a href="dji.html">DJI</a>
-                    <a href="samsung.html">Samsung</a>
+                    <a href="/canon">Canon</a>
+                    <a href="/sony">Sony</a>
+                    <a href="/nikon">Nikon</a>
+                    <a href="/fujifilm">Fujifilm</a>
+                    <a href="/kodak">Kodak</a>
+                    <a href="/gopro">GoPro</a>
+                    <a href="/dji">DJI</a>
+                    <a href="/samsung">Samsung</a>
                 </div>
             </div>
-            <a href="index.html#collections">Best Sellers</a>
-            <a href="index.html#about">About</a>
+            <a href="/#collections">Best Sellers</a>
+            <a href="/#about">About</a>
         </nav>
 
-        <a href="index.html" class="logo">
+        <a href="/" class="logo">
             <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
             <img src="images/logotext2.png" alt="Lente" class="logo-img logo-light">
         </a>
@@ -58,12 +57,11 @@
                 <i data-lucide="search"></i>
             </button>
 
-            <!-- Dynamic: auth.js sets the href -->
-            <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile">
+            <a href="/login" class="icon-btn" aria-label="Profile">
                 <i data-lucide="user-round"></i>
             </a>
 
-            <a href="cart.html" class="cart-btn">
+            <a href="/cart" class="cart-btn">
                 <i data-lucide="shopping-cart"></i>
                 <span>3 Items</span>
             </a>
@@ -79,6 +77,7 @@
             <figure class="login-image" aria-label="Camera">
                 <figcaption>Capture what matters.</figcaption>
             </figure>
+
 
             <div class="login-form">
 
@@ -121,7 +120,8 @@
                         Sign in to continue shopping with Lente.
                     </p>
 
-                    <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+                    <!-- BAGONG FORM PARA KAY FLASK -->
+                    <form method="POST" action="/login">
 
                         <label for="email">Email</label>
 
@@ -129,16 +129,9 @@
                             type="email"
                             id="email"
                             name="email"
-                            list="email-list"
                             placeholder="Enter your email"
                             required
                         >
-
-                        <datalist id="email-list">
-                            <option value="@gmail.com">
-                            <option value="@yahoo.com">
-                            <option value="@outlook.com">
-                        </datalist>
 
                         <label for="password">Password</label>
 
@@ -179,14 +172,15 @@
                         Create your account to save wishlists, track orders, and check out faster.
                     </p>
 
-                    <form class="signup-form" id="signupForm" onsubmit="handleSignup(event)" novalidate>
+                    <!-- BAGONG FORM PARA KAY FLASK -->
+                    <form class="signup-form" method="POST" action="/signup">
 
                         <label for="signupName">Full Name</label>
 
                         <input
                             type="text"
                             id="signupName"
-                            name="signupName"
+                            name="name"
                             placeholder="Enter your full name"
                             required
                         >
@@ -196,24 +190,17 @@
                         <input
                             type="email"
                             id="signupEmail"
-                            name="signupEmail"
-                            list="signup-email-list"
+                            name="email"
                             placeholder="Enter your email"
                             required
                         >
-
-                        <datalist id="signup-email-list">
-                            <option value="@gmail.com">
-                            <option value="@yahoo.com">
-                            <option value="@outlook.com">
-                        </datalist>
 
                         <label for="signupPassword">Password</label>
 
                         <input
                             type="password"
                             id="signupPassword"
-                            name="signupPassword"
+                            name="password"
                             placeholder="At least 8 characters"
                             minlength="8"
                             required
@@ -224,7 +211,7 @@
                         <input
                             type="password"
                             id="signupConfirm"
-                            name="signupConfirm"
+                            name="confirm"
                             placeholder="Re-enter your password"
                             minlength="8"
                             required
@@ -235,9 +222,9 @@
                             <span class="terms-box"></span>
                             <span>
                                 I agree to Lente's
-                                <a href="terms.html" target="_blank">Terms &amp; Conditions</a>
+                                <a href="/terms" target="_blank">Terms &amp; Conditions</a>
                                 and
-                                <a href="privacy.html" target="_blank">Privacy Policy</a>.
+                                <a href="/privacy" target="_blank">Privacy Policy</a>.
                             </span>
                         </label>
 
@@ -301,35 +288,20 @@
             <div class="search-body" id="searchBody">
                 <div class="search-quick">
                     <span>Popular Searches</span>
-                    <a href="shop.html#mirrorless">Mirrorless</a>
-                    <a href="shop.html#dslr">DSLR</a>
-                    <a href="shop.html#action">Action Cameras</a>
-                    <a href="canon.html">Canon</a>
-                    <a href="sony.html">Sony</a>
-                    <a href="nikon.html">Nikon</a>
-                    <a href="fujifilm.html">Fujifilm</a>
-                    <a href="shop.html#accessories">Accessories</a>
+                    <a href="/shop#mirrorless">Mirrorless</a>
+                    <a href="/shop#dslr">DSLR</a>
+                    <a href="/shop#action">Action Cameras</a>
+                    <a href="/canon">Canon</a>
+                    <a href="/sony">Sony</a>
+                    <a href="/nikon">Nikon</a>
+                    <a href="/fujifilm">Fujifilm</a>
+                    <a href="/shop#accessories">Accessories</a>
                 </div>
             </div>
         </div>
     </div>
 
-
     <script>
-        /* ==================================================
-           RETURN URL — where to go after login/signup
-        ================================================== */
-        function getReturnUrl() {
-            const params = new URLSearchParams(location.search);
-            const ret = params.get('return');
-            // Only allow simple relative .html paths (no protocol, no //)
-            if (ret && /^[a-z0-9_\-\/]+\.html(\?[a-z0-9_\-=&%.]*)?$/i.test(ret)) {
-                return ret;
-            }
-            return 'index.html';
-        }
-
-
         /* ==================================================
            AUTH PANE SWITCHER
         ================================================== */
@@ -368,107 +340,12 @@
             return false;
         }
 
-
-        /* ==================================================
-           LOGIN HANDLER
-        ================================================== */
-        function handleLogin(event) {
-            event.preventDefault();
-
-            if (!document.getElementById('pane-login').classList.contains('active')) return false;
-
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (!emailPattern.test(email)) {
-                alert('Please enter a valid email address.');
-                return false;
-            }
-
-            if (password.length < 8) {
-                alert('Password must be at least 8 characters.');
-                return false;
-            }
-
-            localStorage.setItem('lente_user', email);
-            window.location.href = getReturnUrl();
-            return false;
-        }
-
-
-        /* ==================================================
-           SIGN UP HANDLER
-        ================================================== */
-        function handleSignup(event) {
-            event.preventDefault();
-
-            if (!document.getElementById('pane-signup').classList.contains('active')) return false;
-
-            const name     = document.getElementById('signupName').value.trim();
-            const email    = document.getElementById('signupEmail').value.trim();
-            const password = document.getElementById('signupPassword').value;
-            const confirm  = document.getElementById('signupConfirm').value;
-            const terms    = document.getElementById('signupTerms').checked;
-
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (name.length < 2) {
-                alert('Please enter your full name.');
-                return false;
-            }
-
-            if (!emailPattern.test(email)) {
-                alert('Please enter a valid email address.');
-                return false;
-            }
-
-            if (password.length < 8) {
-                alert('Password must be at least 8 characters.');
-                return false;
-            }
-
-            if (password !== confirm) {
-                alert('Passwords do not match.');
-                return false;
-            }
-
-            if (!terms) {
-                alert('Please agree to the Terms & Conditions to continue.');
-                return false;
-            }
-
-            localStorage.setItem('lente_user', email);
-            localStorage.setItem('lente_user_name', name);
-
-            alert('Account created successfully! Welcome to Lente.');
-            window.location.href = getReturnUrl();
-            return false;
-        }
-
-
         /* ==================================================
            SEARCH OVERLAY
         ================================================== */
         const searchDatabase = [
-            { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: 'product_detail.html?id=canon-eos-r50' },
-            { name: 'Canon EOS R10', category: 'Mirrorless', price: '₱46,999', image: 'images/products/canon-eos-r10.png', url: 'product_detail.html?id=canon-eos-r10' },
-            { name: 'Canon EOS R8', category: 'Mirrorless', price: '₱89,999', image: 'images/products/canon-eos-r8.png', url: 'product_detail.html?id=canon-eos-r8' },
-            { name: 'Canon EOS 5D Mark IV', category: 'DSLR', price: '₱189,999', image: 'images/products/canon-eos-5d-iv.png', url: 'product_detail.html?id=canon-eos-5d-iv' },
-            { name: 'Canon EOS 90D', category: 'DSLR', price: '₱79,999', image: 'images/products/canon-eos-90d.png', url: 'product_detail.html?id=canon-eos-90d' },
-            { name: 'Canon EOS 250D', category: 'DSLR', price: '₱44,999', image: 'images/products/canon-eos-250d.png', url: 'product_detail.html?id=canon-eos-250d' },
-            { name: 'Sony ZV-E10 II', category: 'Vlog', price: '₱54,999', image: 'images/products/sony-zv-e10-ii.png', url: 'product_detail.html?id=sony-zv-e10-ii' },
-            { name: 'Sony Alpha 6700', category: 'Mirrorless', price: '₱79,999', image: 'images/products/sony-alpha-6700.png', url: 'product_detail.html?id=sony-alpha-6700' },
-            { name: 'Sony A6400', category: 'Mirrorless', price: '₱42,999', image: 'images/products/sony-a6400.png', url: 'product_detail.html?id=sony-a6400' },
-            { name: 'Nikon Z50', category: 'Mirrorless', price: '₱49,999', image: 'images/products/nikon-z50.png', url: 'product_detail.html?id=nikon-z50' },
-            { name: 'Nikon D7500', category: 'DSLR', price: '₱89,999', image: 'images/products/nikon-d7500.png', url: 'product_detail.html?id=nikon-d7500' },
-            { name: 'Nikon D5600', category: 'DSLR', price: '₱54,999', image: 'images/products/nikon-d5600.png', url: 'product_detail.html?id=nikon-d5600' },
-            { name: 'Fujifilm Instax Mini 12', category: 'Film', price: '₱8,999', image: 'images/products/fujifilm-instax-mini-12.png', url: 'product_detail.html?id=fujifilm-instax-mini-12' },
-            { name: 'Fujifilm X100VI', category: 'Digicam', price: '₱89,999', image: 'images/products/fujifilm-x100vi.png', url: 'product_detail.html?id=fujifilm-x100vi' },
-            { name: 'KODAK PIXPRO FZ55', category: 'Digicam', price: '₱12,999', image: 'images/products/kodak-pixpro-fz55.png', url: 'product_detail.html?id=kodak-pixpro-fz55' },
-            { name: 'GoPro HERO13 Black', category: 'Action', price: '₱22,999', image: 'images/products/gopro-hero13-black.png', url: 'product_detail.html?id=gopro-hero13-black' },
-            { name: 'DJI Osmo Action', category: 'Action', price: '₱19,999', image: 'images/products/dji-osmo-action.png', url: 'product_detail.html?id=dji-osmo-action' }
+            { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: '/product_detail' },
+            // (Pwede mong i-add yung iba pang products dito kung gusto mo)
         ];
 
         const searchOverlay = document.getElementById('searchOverlay');
@@ -490,14 +367,14 @@
             searchBody.innerHTML = `
                 <div class="search-quick">
                     <span>Popular Searches</span>
-                    <a href="shop.html#mirrorless">Mirrorless</a>
-                    <a href="shop.html#dslr">DSLR</a>
-                    <a href="shop.html#action">Action Cameras</a>
-                    <a href="canon.html">Canon</a>
-                    <a href="sony.html">Sony</a>
-                    <a href="nikon.html">Nikon</a>
-                    <a href="fujifilm.html">Fujifilm</a>
-                    <a href="shop.html#accessories">Accessories</a>
+                    <a href="/shop#mirrorless">Mirrorless</a>
+                    <a href="/shop#dslr">DSLR</a>
+                    <a href="/shop#action">Action Cameras</a>
+                    <a href="/canon">Canon</a>
+                    <a href="/sony">Sony</a>
+                    <a href="/nikon">Nikon</a>
+                    <a href="/fujifilm">Fujifilm</a>
+                    <a href="/shop#accessories">Accessories</a>
                 </div>
             `;
         }
