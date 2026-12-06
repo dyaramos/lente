@@ -1000,7 +1000,7 @@
         <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Search">
             <i data-lucide="search"></i>
         </button>
-        <a href="/profile" class="icon-btn active-profile" aria-label="Profile">
+        <a href="/profile" id="profileNavIcon" class="icon-btn" aria-label="Profile">
             <i data-lucide="user-round"></i>
         </a>
         <a href="/cart" class="cart-btn">
@@ -1096,22 +1096,23 @@
             <h2>Profile Info</h2>
             <p class="panel-desc">Manage your personal information and shipping details.</p>
 
-            <form class="profile-form" onsubmit="saveProfile(event)">
+            <form class="profile-form" method="POST" action="/update_profile">
                 <div class="field">
                     <label for="firstName">First Name</label>
-                    <input type="text" id="firstName" value="{{ user['name'].split(' ')[0] }}" required>
+                    <input type="text" id="firstName" name="firstName" value="{{ user['name'].split(' ')[0] }}" required>
                 </div>
                 <div class="field">
                     <label for="lastName">Last Name</label>
-                    <input type="text" id="lastName" value="{% if user['name'].split(' ')|length > 1 %}{{ user['name'].split(' ')[1:] | join(' ') }}{% endif %}">
+                    <input type="text" id="lastName" name="lastName" value="{% if user['name'].split(' ')|length > 1 %}{{ user['name'].split(' ')[1:] | join(' ') }}{% endif %}">
                 </div>
                 <div class="field">
                     <label for="profEmail">Email Address</label>
-                    <input type="email" id="profEmail" value="{{ user['email'] }}" required>
+                    <input type="email" id="profEmail" name="profEmail" value="{{ user['email'] }}" required>
                 </div>
                 <div class="field">
                     <label for="profPhone">Phone Number</label>
-                    <input type="tel" id="profPhone" value="">
+                    <!-- Kinukuha na natin yung phone galing sa database -->
+                    <input type="tel" id="profPhone" name="profPhone" value="{{ user['phone'] if user['phone'] else '' }}">
                 </div>
 
                 <!-- ==========================================
@@ -1125,32 +1126,33 @@
                             <input
                                 type="text"
                                 id="houseNumber"
+                                name="house"
                                 placeholder="House No. / Block / Lot / Street"
-                                autocomplete="address-line1"
+                                value="{{ user['house'] if user['house'] else '' }}"
                             >
                         </div>
 
                         <div class="field full">
-                            <select id="regionSelect" autocomplete="address-level1">
-                                <option value="">Loading regions…</option>
+                            <select id="regionSelect" name="region">
+                                <option value="{{ user['region'] if user['region'] else '' }}">{{ user['region'] if user['region'] else 'Select Region' }}</option>
                             </select>
                         </div>
 
                         <div class="field full" id="provinceField">
-                            <select id="provinceSelect" autocomplete="address-level1">
-                                <option value="">Select Province</option>
+                            <select id="provinceSelect" name="province">
+                                <option value="{{ user['province'] if user['province'] else '' }}">{{ user['province'] if user['province'] else 'Select Province' }}</option>
                             </select>
                         </div>
 
                         <div class="field">
-                            <select id="citySelect" autocomplete="address-level2">
-                                <option value="">Select City / Municipality</option>
+                            <select id="citySelect" name="city">
+                                <option value="{{ user['city'] if user['city'] else '' }}">{{ user['city'] if user['city'] else 'Select City / Municipality' }}</option>
                             </select>
                         </div>
 
                         <div class="field">
-                            <select id="barangaySelect" autocomplete="address-level3">
-                                <option value="">Select Barangay</option>
+                            <select id="barangaySelect" name="brgy">
+                                <option value="{{ user['brgy'] if user['brgy'] else '' }}">{{ user['brgy'] if user['brgy'] else 'Select Barangay' }}</option>
                             </select>
                         </div>
                     </div>
@@ -1656,18 +1658,7 @@
         });
     })();
 
-    function saveProfile(event) {
-        event.preventDefault();
-        const first = document.getElementById('firstName').value.trim();
-        const last  = document.getElementById('lastName').value.trim();
-        const email = document.getElementById('profEmail').value.trim();
-
-        document.getElementById('profileName').textContent  = first + ' ' + last;
-        document.getElementById('profileEmail').textContent = email;
-        document.getElementById('avatarInitials').textContent = (first.charAt(0) + last.charAt(0)).toUpperCase();
-
-        alert('Profile saved successfully! (Frontend only demo)');
-    }
+    // Tinanggal na natin yung saveProfile(event) para hindi mag-conflict kay Flask
 
     function changePassword(event) {
         event.preventDefault();
@@ -1760,6 +1751,12 @@
     const houseInput     = document.getElementById('houseNumber');
     const preview        = document.getElementById('addressPreview');
 
+    // Kinukuha natin ang naka-save na address galing Flask
+    const savedRegion   = "{{ user['region'] if user['region'] else '' }}";
+    const savedProvince = "{{ user['province'] if user['province'] else '' }}";
+    const savedCity     = "{{ user['city'] if user['city'] else '' }}";
+    const savedBrgy     = "{{ user['brgy'] if user['brgy'] else '' }}";
+
     const NCR_CODE = '1300000000'; // Metro Manila PSGC
 
     function loadRegions() {
@@ -1767,73 +1764,109 @@
         regionSelect.innerHTML = '<option value="">Select Region</option>';
         regions.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
             const opt = document.createElement('option');
-            opt.value = r.psgc; opt.textContent = r.name; regionSelect.appendChild(opt);
+            opt.value = r.name; 
+            opt.textContent = r.name; 
+            if (r.name === savedRegion) opt.selected = true;
+            regionSelect.appendChild(opt);
         });
+        if(savedRegion) regionSelect.dispatchEvent(new Event('change'));
     }
 
     function onRegionChange() {
-        const regionCode = regionSelect.value;
+        const regionName = regionSelect.value;
         provinceSelect.innerHTML = '<option value="">Select Province</option>';
         citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
 
-        if (!regionCode) { provinceField.style.display = 'block'; updatePreview(); return; }
-        const isNCR = regionCode === NCR_CODE;
-        const provinces = isNCR ? [] : phAddress.getProvincesByRegion(regionCode);
+        if (!regionName) { provinceField.style.display = 'block'; updatePreview(); return; }
+        
+        const regionObj = phAddress.getRegions().find(r => r.name === regionName);
+        if(!regionObj) return;
+        
+        const isNCR = regionObj.psgc === NCR_CODE;
+        const provinces = isNCR ? [] : phAddress.getProvincesByRegion(regionObj.psgc);
 
         if (isNCR || provinces.length === 0) {
             provinceField.style.display = 'none';
-            const cities = phAddress.getCitiesAndMunsByRegion(regionCode);
+            const cities = phAddress.getCitiesAndMunsByRegion(regionObj.psgc);
             cities.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
                 const opt = document.createElement('option');
-                opt.value = c.psgc; opt.textContent = c.name; citySelect.appendChild(opt);
+                opt.value = c.name; 
+                opt.textContent = c.name;
+                if (c.name === savedCity) opt.selected = true;
+                citySelect.appendChild(opt);
             });
+            if(savedCity) citySelect.dispatchEvent(new Event('change'));
         } else {
             provinceField.style.display = 'block';
             provinces.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => {
                 const opt = document.createElement('option');
-                opt.value = p.psgc; opt.textContent = p.name; provinceSelect.appendChild(opt);
+                opt.value = p.name; 
+                opt.textContent = p.name;
+                if (p.name === savedProvince) opt.selected = true;
+                provinceSelect.appendChild(opt);
             });
+            if(savedProvince) provinceSelect.dispatchEvent(new Event('change'));
         }
         updatePreview();
     }
 
     function onProvinceChange() {
-        const provinceCode = provinceSelect.value;
+        const provinceName = provinceSelect.value;
         citySelect.innerHTML     = '<option value="">Select City / Municipality</option>';
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
-        if (!provinceCode) { updatePreview(); return; }
-        const cities = phAddress.getCitiesAndMunsByProvince(provinceCode);
+        if (!provinceName) { updatePreview(); return; }
+        
+        const regionObj = phAddress.getRegions().find(r => r.name === regionSelect.value);
+        const provinceObj = phAddress.getProvincesByRegion(regionObj.psgc).find(p => p.name === provinceName);
+        
+        if(!provinceObj) return;
+        
+        const cities = phAddress.getCitiesAndMunsByProvince(provinceObj.psgc);
         cities.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
             const opt = document.createElement('option');
-            opt.value = c.psgc; opt.textContent = c.name; citySelect.appendChild(opt);
+            opt.value = c.name; 
+            opt.textContent = c.name;
+            if (c.name === savedCity) opt.selected = true;
+            citySelect.appendChild(opt);
         });
+        if(savedCity) citySelect.dispatchEvent(new Event('change'));
         updatePreview();
     }
 
     function onCityChange() {
-        const cityCode = citySelect.value;
+        const cityName = citySelect.value;
         barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
-        if (!cityCode) { updatePreview(); return; }
-        const barangays = phAddress.getBarangaysByCityOrMun(cityCode);
+        if (!cityName) { updatePreview(); return; }
+        
+        const regionObj = phAddress.getRegions().find(r => r.name === regionSelect.value);
+        let cityObj;
+        if (regionObj.psgc === NCR_CODE) {
+            cityObj = phAddress.getCitiesAndMunsByRegion(regionObj.psgc).find(c => c.name === cityName);
+        } else {
+            const provinceObj = phAddress.getProvincesByRegion(regionObj.psgc).find(p => p.name === provinceSelect.value);
+            cityObj = phAddress.getCitiesAndMunsByProvince(provinceObj.psgc).find(c => c.name === cityName);
+        }
+        
+        if(!cityObj) return;
+        
+        const barangays = phAddress.getBarangaysByCityOrMun(cityObj.psgc);
         barangays.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(b => {
             const opt = document.createElement('option');
-            opt.value = b.psgc; opt.textContent = b.name; barangaySelect.appendChild(opt);
+            opt.value = b.name; 
+            opt.textContent = b.name;
+            if (b.name === savedBrgy) opt.selected = true;
+            barangaySelect.appendChild(opt);
         });
         updatePreview();
     }
 
-    function getSelectedText(select) {
-        if (!select || !select.value) return '';
-        return select.options[select.selectedIndex].textContent.trim();
-    }
-
     function updatePreview() {
         const house  = houseInput.value.trim();
-        const brgy   = getSelectedText(barangaySelect);
-        const city   = getSelectedText(citySelect);
-        const prov   = provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect);
-        const region = getSelectedText(regionSelect);
+        const brgy   = barangaySelect.value;
+        const city   = citySelect.value;
+        const prov   = provinceField.style.display === 'none' ? '' : provinceSelect.value;
+        const region = regionSelect.value;
         const parts = [house, brgy, city, prov, region].filter(Boolean);
 
         if (parts.length === 0) {
@@ -1845,76 +1878,17 @@
         }
     }
 
-    function persistAddress() {
-        const data = {
-            houseNumber: houseInput.value.trim(),
-            regionCode: regionSelect.value, regionName: getSelectedText(regionSelect),
-            provinceCode: provinceField.style.display === 'none' ? '' : provinceSelect.value,
-            provinceName: provinceField.style.display === 'none' ? '' : getSelectedText(provinceSelect),
-            cityCode: citySelect.value, cityName: getSelectedText(citySelect),
-            barangayCode: barangaySelect.value, barangayName: getSelectedText(barangaySelect),
-            fullText: preview.classList.contains('empty') ? '' : preview.textContent
-        };
-        localStorage.setItem('lente_shipping_address', JSON.stringify(data));
-    }
-
-    function restoreAddress() {
-        const raw = localStorage.getItem('lente_shipping_address');
-        if (!raw) return;
-        let saved; try { saved = JSON.parse(raw); } catch { return; }
-        if (!saved || !saved.regionCode) return;
-
-        houseInput.value = saved.houseNumber || '';
-        regionSelect.value = saved.regionCode;
-        regionSelect.dispatchEvent(new Event('change'));
-
-        setTimeout(() => {
-            if (saved.provinceCode) {
-                provinceSelect.value = saved.provinceCode;
-                provinceSelect.dispatchEvent(new Event('change'));
-                setTimeout(() => {
-                    if (saved.cityCode) {
-                        citySelect.value = saved.cityCode;
-                        citySelect.dispatchEvent(new Event('change'));
-                        setTimeout(() => {
-                            if (saved.barangayCode) barangaySelect.value = saved.barangayCode;
-                            updatePreview();
-                        }, 0);
-                    } else updatePreview();
-                }, 0);
-            } else if (saved.cityCode) {
-                citySelect.value = saved.cityCode;
-                citySelect.dispatchEvent(new Event('change'));
-                setTimeout(() => {
-                    if (saved.barangayCode) barangaySelect.value = saved.barangayCode;
-                    updatePreview();
-                }, 0);
-            } else updatePreview();
-        }, 0);
-    }
-
     regionSelect.addEventListener('change', onRegionChange);
     provinceSelect.addEventListener('change', onProvinceChange);
     citySelect.addEventListener('change', onCityChange);
     barangaySelect.addEventListener('change', updatePreview);
     houseInput.addEventListener('input', updatePreview);
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const form = document.querySelector('.profile-form');
-        if (form) form.addEventListener('submit', persistAddress);
-    });
-
     try {
         loadRegions();
-        restoreAddress();
         updatePreview();
     } catch (err) {
-        console.error('Address dropdown init failed:', err);
-        regionSelect.innerHTML = '<option value="">Unable to load regions</option>';
-        if (preview) {
-            preview.textContent = 'Could not load PH address data. Check your internet connection.';
-            preview.classList.add('empty');
-        }
+        console.error('Address init failed:', err);
     }
 </script>
 

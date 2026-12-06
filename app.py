@@ -7,37 +7,54 @@ app = Flask(__name__, template_folder='.', static_folder='.', static_url_path=''
 app.secret_key = 'lente_secret_key_123'
 
 # ==========================================
-# JSON FILES (Requirement ni Ma'am)
+# JSON FILES
 # ==========================================
 try:
-    with open('login.json', 'r') as f:
-        login_data = json.load(f)
-    with open('signup.json', 'r') as f:
-        signup_data = json.load(f)
-except FileNotFoundError:
-    pass # I-ignore kung wala pang json files
+    with open('login.json', 'r') as f: login_data = json.load(f)
+    with open('signup.json', 'r') as f: signup_data = json.load(f)
+except FileNotFoundError: 
+    pass 
 
 # ==========================================
 # DATABASE SETUP
 # ==========================================
+
 def init_db():
     con = sqlite3.connect("lente.db")
     cur = con.cursor()
-    # Table para sa Users
-    cur.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, password TEXT);")
-    # Table para sa Orders (Pang-checkout mamaya)
-    cur.execute("CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, name TEXT, address TEXT, item TEXT);")
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY, 
+            name TEXT, 
+            email TEXT, 
+            password TEXT, 
+            phone TEXT,
+            house TEXT,
+            brgy TEXT,
+            city TEXT,
+            province TEXT,
+            region TEXT
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY, 
+            name TEXT, 
+            address TEXT, 
+            item TEXT
+        );
+    """)
     con.commit()
     con.close()
 
 init_db()
 
 # ==========================================
-# LAZY HACK: DYNAMIC PROFILE ICON
+# LAZY HACK: DYNAMIC PROFILE ICON (SAFE VERSION)
 # ==========================================
 @app.after_request
 def inject_auth_script(response):
-    if 'text/html' in response.content_type:
+    if response.content_type and 'text/html' in response.content_type and response.status_code == 200:
         user_name = session.get('user_name')
         target_url = "/profile" if user_name else "/login"
         
@@ -47,11 +64,7 @@ def inject_auth_script(response):
                 const icon = document.getElementById('profileNavIcon');
                 if (icon) {{
                     icon.setAttribute('href', '{target_url}');
-                    
-                    // Check kung nasa profile page tayo
                     const isProfilePage = window.location.pathname === '/profile';
-                    
-                    // Highlight lang kung naka-login AT nasa profile page
                     if ('{user_name}' && isProfilePage) {{
                         icon.classList.add('active-profile');
                     }} else {{
@@ -61,30 +74,29 @@ def inject_auth_script(response):
             }});
         </script>
         """
-        # Ipasok ang script bago magsara ang body tag
-        response.set_data(response.get_data(as_text=True).replace('</body>', script + '</body>'))
+        try:
+            html_data = response.get_data(as_text=True)
+            if '</body>' in html_data:
+                new_html = html_data.replace('</body>', script + '</body>')
+                response.set_data(new_html)
+        except Exception as e:
+            print("Error injecting script:", e)
     return response
 
 # ==========================================
 # ROUTES
 # ==========================================
-
 @app.route("/")
-def home():
-    return render_template("index.html")
+def home(): return render_template("index.html")
 
 @app.route("/shop")
-def shop():
-    return render_template("shop.html")
+def shop(): return render_template("shop.html")
 
 @app.route("/cart")
-def cart():
-    return render_template("cart.html")
+def cart(): return render_template("cart.html")
 
-# --- LOGIN ---
 @app.route("/login", methods=["GET"])
-def login_page():
-    return render_template("login.html")
+def login_page(): return render_template("login.html")
 
 @app.route("/login", methods=["POST"])
 def login_submit():
@@ -99,12 +111,11 @@ def login_submit():
     
     if user:
         session['user_email'] = email 
-        session['user_name'] = user[1] # Index 1 ay ang pangalan
+        session['user_name'] = user[1]
         return redirect(url_for('profile'))
     else:
         return "<h1>Mali ang Email o Password.</h1><a href='/login'>Try Again</a>"
 
-# --- SIGNUP (DERETSO LOGIN AT HOME) ---
 @app.route("/signup", methods=["POST"])
 def signup_submit():
     name = request.form["name"]
@@ -117,17 +128,12 @@ def signup_submit():
     con.commit()
     con.close()
     
-    # I-save agad sa session para hindi na kailangan mag-login
     session['user_email'] = email
     session['user_name'] = name
-    
-    # Derecho sa Home page
     return redirect(url_for('home'))
 
-# --- PROFILE ---
 @app.route("/profile")
 def profile():
-    # Kung walang naka-login, bawal pumasok
     if 'user_email' not in session:
         return redirect(url_for('login_page'))
     
@@ -138,16 +144,82 @@ def profile():
     user = cur.fetchone()
     con.close()
     
-    # Ipapasa natin ang 'user' variable sa profile.html
+    if not user:
+        session.clear() 
+        return redirect(url_for('login_page'))
+        
     return render_template("profile.html", user=user)
 
-# --- LOGOUT ---
+@app.route("/update_profile", methods=["POST"])
+def update_profile():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    first_name = request.form.get("firstName")
+    last_name = request.form.get("lastName")
+    new_email = request.form.get("profEmail")
+    new_phone = request.form.get("profPhone")
+    
+    house = request.form.get("house", "")
+    brgy = request.form.get("brgy", "")
+    city = request.form.get("city", "")
+    province = request.form.get("province", "")
+    region = request.form.get("region", "")
+    
+    full_name = f"{first_name} {last_name}".strip()
+    
+    con = sqlite3.connect("lente.db")
+    cur = con.cursor()
+    cur.execute("""
+        UPDATE users 
+        SET name=?, email=?, phone=?, house=?, brgy=?, city=?, province=?, region=?
+        WHERE email=?
+    """, (full_name, new_email, new_phone, house, brgy, city, province, region, session['user_email']))
+    con.commit()
+    con.close()
+    
+    session['user_name'] = full_name
+    session['user_email'] = new_email
+    return redirect(url_for('profile'))
+
+# --- CHECKOUT / ORDER (Dito na tayo pupunta sa magandang page) ---
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    item = request.form.get("item", "Unknown Item")
+    
+    con = sqlite3.connect("lente.db")
+    con.row_factory = sqlite3.Row
+    cur = con.cursor()
+    cur.execute("SELECT * FROM users WHERE email=?", (session['user_email'],))
+    user = cur.fetchone()
+    con.close()
+    
+    if user:
+        user_name = user['name']
+        address = f"{user['house']}, {user['brgy']}, {user['city']}, {user['province']}, {user['region']}".strip(", ")
+        if not address: address = "No address provided"
+    else:
+        user_name = "Guest"
+        address = "No address provided"
+    
+    con = sqlite3.connect("lente.db")
+    cur = con.cursor()
+    cur.execute("INSERT INTO orders (name, address, item) VALUES (?, ?, ?)", (user_name, address, item))
+    order_id = cur.lastrowid # Kunin ang ID para gawing Order Number
+    con.commit()
+    con.close()
+    
+    # I-render yung order_confirmation.html mo, at ipasa ang mga variables
+    return render_template("order_confirmation.html", order_id=order_id, item=item, user_name=user_name, address=address)
+
 @app.route("/logout")
 def logout():
-    session.clear() # Burahin ang session
+    session.clear() 
     return redirect(url_for('home'))
 
-# --- ADMIN VIEW (Para kay Ma'am) ---
 @app.route("/admin")
 def admin():
     con = sqlite3.connect("lente.db")
@@ -161,12 +233,12 @@ def admin():
     orders = cur.fetchall()
     con.close()
     
-    # Simpleng HTML table
     html = "<h1>Admin View</h1>"
-    
-    html += "<h2>Users</h2><table border='1'><tr><th>ID</th><th>Name</th><th>Email</th><th>Password</th></tr>"
+    html += "<h2>Users</h2><table border='1'><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr>"
     for u in users:
-        html += f"<tr><td>{u['id']}</td><td>{u['name']}</td><td>{u['email']}</td><td>{u['password']}</td></tr>"
+        addr = f"{u['house']}, {u['brgy']}, {u['city']}, {u['province']}, {u['region']}".strip(", ")
+        if not addr: addr = "None"
+        html += f"<tr><td>{u['id']}</td><td>{u['name']}</td><td>{u['email']}</td><td>{u['phone']}</td><td>{addr}</td></tr>"
     html += "</table>"
     
     html += "<h2>Orders</h2><table border='1'><tr><th>ID</th><th>Name</th><th>Address</th><th>Item</th></tr>"
