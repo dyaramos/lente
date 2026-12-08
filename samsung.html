@@ -126,7 +126,7 @@
     <div class="canon-grid">
 
         <!-- 1. Samsung NX30 -->
-        <a href="product_detail.html" class="canon-card" data-type="mirrorless">
+        <a href="product_detail.html?item=samsung-nx30" class="canon-card" data-type="mirrorless">
             <div class="canon-card-image">
                 <img src="images/products/samsung-nx30.png" alt="Samsung NX30">
             </div>
@@ -142,7 +142,7 @@
         </a>
 
         <!-- 2. Samsung NX3000 -->
-        <a href="product_detail.html" class="canon-card" data-type="mirrorless">
+        <a href="product_detail.html?item=samsung-nx3000" class="canon-card" data-type="mirrorless">
             <div class="canon-card-image">
                 <span class="sale-badge">-8%</span>
                 <img src="images/products/samsung-nx3000.png" alt="Samsung NX3000">
@@ -160,7 +160,7 @@
         </a>
 
         <!-- 3. Samsung NX2000 -->
-        <a href="product_detail.html" class="canon-card" data-type="mirrorless">
+        <a href="product_detail.html?item=samsung-nx2000" class="canon-card" data-type="mirrorless">
             <div class="canon-card-image">
                 <img src="images/products/samsung-nx2000.png" alt="Samsung NX2000">
             </div>
@@ -176,7 +176,7 @@
         </a>
 
         <!-- 4. Samsung NX1000 -->
-        <a href="product_detail.html" class="canon-card" data-type="mirrorless">
+        <a href="product_detail.html?item=samsung-nx1000" class="canon-card" data-type="mirrorless">
             <div class="canon-card-image">
                 <span class="sale-badge">-10%</span>
                 <img src="images/products/samsung-nx1000.png" alt="Samsung NX1000">
@@ -194,7 +194,7 @@
         </a>
 
         <!-- 5. Samsung NX20 -->
-        <a href="product_detail.html" class="canon-card" data-type="mirrorless">
+        <a href="product_detail.html?item=samsung-nx20" class="canon-card" data-type="mirrorless">
             <div class="canon-card-image">
                 <img src="images/products/samsung-nx20.png" alt="Samsung NX20">
             </div>
@@ -210,7 +210,7 @@
         </a>
 
         <!-- 6. Samsung WB350F -->
-        <a href="product_detail.html" class="canon-card" data-type="compact">
+        <a href="product_detail.html?item=samsung-wb350f" class="canon-card" data-type="compact">
             <div class="canon-card-image">
                 <img src="images/products/samsung-wb350f.png" alt="Samsung WB350F">
             </div>
@@ -226,7 +226,7 @@
         </a>
 
         <!-- 7. Samsung WB1100F -->
-        <a href="product_detail.html" class="canon-card" data-type="compact">
+        <a href="product_detail.html?item=samsung-wb1100f" class="canon-card" data-type="compact">
             <div class="canon-card-image">
                 <span class="sale-badge">-10%</span>
                 <img src="images/products/samsung-wb1100f.png" alt="Samsung WB1100F">
@@ -244,7 +244,7 @@
         </a>
 
         <!-- 8. Samsung DV150F -->
-        <a href="product_detail.html" class="canon-card" data-type="compact">
+        <a href="product_detail.html?item=samsung-dv150f" class="canon-card" data-type="compact">
             <div class="canon-card-image">
                 <img src="images/products/samsung-dv150f.png" alt="Samsung DV150F">
             </div>
@@ -260,7 +260,7 @@
         </a>
 
         <!-- 9. Samsung ST150F -->
-        <a href="product_detail.html" class="canon-card" data-type="compact">
+        <a href="product_detail.html?item=samsung-st150f" class="canon-card" data-type="compact">
             <div class="canon-card-image">
                 <span class="sale-badge">-12%</span>
                 <img src="images/products/samsung-st150f.png" alt="Samsung ST150F">
@@ -469,45 +469,19 @@
         cardsArr.forEach(card => grid.appendChild(card));
     });
 
-    /* ===== Y KEY ===== */
-    document.addEventListener('keydown', function (e) {
-        const tag = document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key.toLowerCase() === 'y') {
-            alert('Y pressed — Samsung brand page!');
-        }
-    });
-
     /* ==================================================
        SEARCH OVERLAY
     ================================================== */
     const searchDatabase = [
-        { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: 'product_detail.html' },
-        { name: 'Canon EOS R10', category: 'Mirrorless', price: '₱46,999', image: 'images/products/canon-eos-r10.png', url: 'product_detail.html' },
-        { name: 'Canon EOS R8', category: 'Mirrorless', price: '₱89,999', image: 'images/products/canon-eos-r8.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 5D Mark IV', category: 'DSLR', price: '₱189,999', image: 'images/products/canon-eos-5d-iv.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 90D', category: 'DSLR', price: '₱79,999', image: 'images/products/canon-eos-90d.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 250D', category: 'DSLR', price: '₱44,999', image: 'images/products/canon-eos-250d.png', url: 'product_detail.html' },
-        { name: 'Sony ZV-E10 II', category: 'Vlog', price: '₱54,999', image: 'images/products/sony-zv-e10-ii.png', url: 'product_detail.html' },
-        { name: 'Sony Alpha 6700', category: 'Mirrorless', price: '₱79,999', image: 'images/products/sony-alpha-6700.png', url: 'product_detail.html' },
-        { name: 'Sony A6400', category: 'Mirrorless', price: '₱42,999', image: 'images/products/sony-a6400.png', url: 'product_detail.html' },
-        { name: 'Nikon Z50', category: 'Mirrorless', price: '₱49,999', image: 'images/products/nikon-z50.png', url: 'product_detail.html' },
-        { name: 'Nikon D7500', category: 'DSLR', price: '₱89,999', image: 'images/products/nikon-d7500.png', url: 'product_detail.html' },
-        { name: 'Nikon D5600', category: 'DSLR', price: '₱54,999', image: 'images/products/nikon-d5600.png', url: 'product_detail.html' },
-        { name: 'Fujifilm Instax Mini 12', category: 'Film', price: '₱8,999', image: 'images/products/fujifilm-instax-mini-12.png', url: 'product_detail.html' },
-        { name: 'Fujifilm X100VI', category: 'Digicam', price: '₱89,999', image: 'images/products/fujifilm-x100vi.png', url: 'product_detail.html' },
-        { name: 'KODAK PIXPRO FZ55', category: 'Digicam', price: '₱12,999', image: 'images/products/kodak-pixpro-fz55.png', url: 'product_detail.html' },
-        { name: 'GoPro HERO13 Black', category: 'Action', price: '₱22,999', image: 'images/products/gopro-hero13-black.png', url: 'product_detail.html' },
-        { name: 'DJI Osmo Action', category: 'Action', price: '₱19,999', image: 'images/products/dji-osmo-action.png', url: 'product_detail.html' },
-        { name: 'Samsung NX30', category: 'Mirrorless', price: '₱34,999', image: 'images/products/samsung-nx30.png', url: 'product_detail.html' },
-        { name: 'Samsung NX3000', category: 'Mirrorless', price: '₱19,999', image: 'images/products/samsung-nx3000.png', url: 'product_detail.html' },
-        { name: 'Samsung NX2000', category: 'Mirrorless', price: '₱14,999', image: 'images/products/samsung-nx2000.png', url: 'product_detail.html' },
-        { name: 'Samsung NX1000', category: 'Mirrorless', price: '₱12,999', image: 'images/products/samsung-nx1000.png', url: 'product_detail.html' },
-        { name: 'Samsung NX20', category: 'Mirrorless', price: '₱22,999', image: 'images/products/samsung-nx20.png', url: 'product_detail.html' },
-        { name: 'Samsung WB350F', category: 'Compact', price: '₱15,999', image: 'images/products/samsung-wb350f.png', url: 'product_detail.html' },
-        { name: 'Samsung WB1100F', category: 'Compact', price: '₱17,999', image: 'images/products/samsung-wb1100f.png', url: 'product_detail.html' },
-        { name: 'Samsung DV150F', category: 'Compact', price: '₱8,999', image: 'images/products/samsung-dv150f.png', url: 'product_detail.html' },
-        { name: 'Samsung ST150F', category: 'Compact', price: '₱6,999', image: 'images/products/samsung-st150f.png', url: 'product_detail.html' }
+        { name: 'Samsung NX30', category: 'Mirrorless', price: '₱34,999', image: 'images/products/samsung-nx30.png', url: 'product_detail.html?item=samsung-nx30' },
+        { name: 'Samsung NX3000', category: 'Mirrorless', price: '₱19,999', image: 'images/products/samsung-nx3000.png', url: 'product_detail.html?item=samsung-nx3000' },
+        { name: 'Samsung NX2000', category: 'Mirrorless', price: '₱14,999', image: 'images/products/samsung-nx2000.png', url: 'product_detail.html?item=samsung-nx2000' },
+        { name: 'Samsung NX1000', category: 'Mirrorless', price: '₱12,999', image: 'images/products/samsung-nx1000.png', url: 'product_detail.html?item=samsung-nx1000' },
+        { name: 'Samsung NX20', category: 'Mirrorless', price: '₱22,999', image: 'images/products/samsung-nx20.png', url: 'product_detail.html?item=samsung-nx20' },
+        { name: 'Samsung WB350F', category: 'Compact', price: '₱15,999', image: 'images/products/samsung-wb350f.png', url: 'product_detail.html?item=samsung-wb350f' },
+        { name: 'Samsung WB1100F', category: 'Compact', price: '₱17,999', image: 'images/products/samsung-wb1100f.png', url: 'product_detail.html?item=samsung-wb1100f' },
+        { name: 'Samsung DV150F', category: 'Compact', price: '₱8,999', image: 'images/products/samsung-dv150f.png', url: 'product_detail.html?item=samsung-dv150f' },
+        { name: 'Samsung ST150F', category: 'Compact', price: '₱6,999', image: 'images/products/samsung-st150f.png', url: 'product_detail.html?item=samsung-st150f' }
     ];
 
     const searchOverlay = document.getElementById('searchOverlay');

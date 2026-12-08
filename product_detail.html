@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Canon EOS R50 — Lente</title>
+    <title>Product Detail — Lente</title>
     <link rel="stylesheet" href="product_detail.css">
     <link rel="stylesheet" href="search.css"> 
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
     <script src="auth.js"></script>
+    <!-- Naka-load dito yung product-data.js -->
+    <script src="product-data.js"></script>
 </head>
 
 <body id="top">
@@ -76,7 +78,7 @@
 
 <!-- ================= BREADCRUMB ================= -->
 <nav class="breadcrumb">
-    <span><a href="index.html">Home</a> / <a href="shop.html#mirrorless">Mirrorless</a> / <a href="canon.html">Canon</a> / <span class="current">Canon EOS R50</span></span>
+    <span><a href="index.html">Home</a> / <a href="#" id="breadcrumbBrand">Brand</a> / <span class="current" id="breadcrumbName">Product Details</span></span>
     <a href="#bottom">Jump to reviews ↓</a>
 </nav>
 
@@ -86,46 +88,39 @@
 <section class="product-detail product-hero-bg">
     <div class="product-gallery">
         <figure class="main-figure">
-            <img id="mainProductImage" src="images/products/canon-eos-r50.png"
-                 usemap="#cameraMap" alt="Canon EOS R50 mirrorless camera">
-            <map name="cameraMap">
-                <area shape="circle" coords="175,120,55" href="#glossary" alt="Lens mount" title="RF-S Lens Mount">
-                <area shape="rect" coords="230,60,270,90" href="#quickSpecs" alt="Shutter button" title="Shutter Button">
-                <area shape="rect" coords="40,140,120,190" href="#reviewText" alt="Grip" title="Ergonomic Hand Grip">
-            </map>
-            <figcaption>Canon EOS R50 — Mirrorless Body, Black. Hover the highlighted areas to explore parts of the camera.</figcaption>
+            <img id="mainProductImage" src="images/products/canon-eos-r50.png" usemap="#cameraMap" alt="Camera">
+            <figcaption id="mainCaption">Loading product details...</figcaption>
         </figure>
 
         <div class="thumbnail-row">
             <div class="thumbnail">
-                <img src="images/products/canon-eos-r50.png" alt="Front view" onclick="document.getElementById('mainProductImage').src=this.src">
+                <img class="thumb-img" src="images/products/canon-eos-r50.png" alt="Front view" onclick="document.getElementById('mainProductImage').src=this.src">
                 <div class="dropdown"><span class="label">Front View</span></div>
             </div>
             <div class="thumbnail">
-                <img src="images/products/canon-eos-r50-angle.png" alt="Angled view" onclick="document.getElementById('mainProductImage').src=this.src">
+                <img class="thumb-img" src="images/products/canon-eos-r50-angle.png" alt="Angled view" onclick="document.getElementById('mainProductImage').src=this.src">
                 <div class="dropdown"><span class="label">Angled View</span></div>
             </div>
             <div class="thumbnail">
-                <img src="images/products/canon-eos-r50-top.png" alt="Top view" onclick="document.getElementById('mainProductImage').src=this.src">
+                <img class="thumb-img" src="images/products/canon-eos-r50-top.png" alt="Top view" onclick="document.getElementById('mainProductImage').src=this.src">
                 <div class="dropdown"><span class="label">Top View</span></div>
             </div>
         </div>
     </div>
 
     <div class="product-info">
-        <h1>Canon EOS R50<em>Mirrorless Camera — Black</em></h1>
+        <h1 id="mainTitle">Loading...<em>Camera</em></h1>
 
-        <p class="product-rating"><span class="star">★</span> 4.8 (225 Reviews)</p>
+        <p class="product-rating" id="mainRating"><span class="star">★</span> 0 (0 Reviews)</p>
 
         <p class="price-block">
-            <del>₱42,999</del>
-            <ins>₱38,998</ins>
-            <span class="badge">-10%</span>
+            <del id="oldPrice" style="display:none;">₱0</del>
+            <ins id="mainPrice">₱0</ins>
+            <span class="badge" id="discountBadge" style="display:none;">-0%</span>
         </p>
 
-        <p class="desc">
-            Built for <strong>creators who want more</strong>, the EOS R50 pairs a 24.2MP sensor with
-            <em>Dual Pixel CMOS AF II</em> for fast, reliable autofocus in both stills and 4K video.
+        <p class="desc" id="mainDesc">
+            Loading description...
         </p>
 
         <hr>
@@ -138,8 +133,7 @@
                     <option value="white-body">White</option>
                 </optgroup>
                 <optgroup label="Kit with Lens">
-                    <option value="black-kit">Black + RF-S 18-45mm</option>
-                    <option value="white-kit">White + RF-S 18-45mm</option>
+                    <option value="black-kit">Black + Lens</option>
                 </optgroup>
             </select>
         </div>
@@ -150,7 +144,7 @@
             <datalist id="qtySuggestions">
                 <option value="1"><option value="2"><option value="3"><option value="5">
             </datalist>
-            <p>Total: ₱<span id="totalPrice">38,998</span></p>
+            <p>Total: ₱<span id="totalPrice">0</span></p>
         </div>
 
         <div class="stock-toggle">
@@ -160,7 +154,7 @@
         </div>
 
         <div class="action-buttons">
-            <button type="button" class="btn-cart" onclick="pushRecentlyViewed('Canon EOS R50')">
+            <button type="button" class="btn-cart" onclick="addToCart()">
                 <img src="images/logotext1.png" alt="" class="btn-logo"> Add to Cart
             </button>
             <button type="button" class="btn-wishlist">♡ Wishlist</button>
@@ -168,12 +162,8 @@
 
         <button type="button" class="toggle-specs-btn" onclick="toggle('quickSpecs')">Show / Hide Quick Specs ▾</button>
         <div id="quickSpecs" class="quick-specs" hidden>
-<pre>
-Sensor:      24.2MP APS-C CMOS
-Processor:   DIGIC X
-ISO Range:   100–32000
-Video:       4K30p / FHD120p
-Weight:      375g (body only)
+<pre id="quickSpecsContent">
+Loading...
 </pre>
         </div>
     </div>
@@ -181,71 +171,37 @@ Weight:      375g (body only)
 
 <hr>
 
-<!-- ================= MEDIA (video + iframe + audio) ================= -->
+<!-- ================= MEDIA (Video & Audio) ================= -->
+<!-- Eto yung lalabas sa lahat ng products. Nasa loob lang ng product_detail.html kaya dynamic na. -->
 <section class="media-section">
     <h2>See It In Action</h2>
     <div class="media-grid">
-
-        <!-- VIDEO -->
         <figure class="media-video">
-            <video
-                controls
-                preload="metadata"
-            >
+            <video controls preload="metadata">
                 <source src="videos/canon-eos-r50-review.mp4" type="video/mp4">
                 Your browser does not support the video element.
             </video>
-            <figcaption>Watch: Canon EOS R50 in action</figcaption>
+            <figcaption>Watch: Camera in action</figcaption>
         </figure>
-
-        <!-- IFRAME -->
         <figure>
-            <iframe width="560" height="315" src="https://www.youtube.com/embed/ZepkouxvhKE?si=u2ddQQl2hMGr64d_" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/ZepkouxvhKE" title="YouTube video player" frameborder="0" allowfullscreen></iframe>
             <figcaption>Watch: Full hands-on review</figcaption>
         </figure>
-
-        <!-- AUDIO -->
         <figure class="media-audio">
             <audio controls src="audio/shutter-sample.mp3">
                 Your browser does not support the audio element.
             </audio>
             <figcaption>Listen: Shutter sound sample</figcaption>
         </figure>
-
     </div>
 </section>
 
 <hr>
 
-<!-- ================= DETAILS / SPECS + ASIDE ================= -->
+<!-- ================= DETAILS / SPECS ================= -->
 <section class="details-tabs">
     <h2>Product Details</h2>
 
-    <h3>Key Features</h3>
-    <ul>
-        <li>24.2MP APS-C CMOS Sensor</li>
-        <li>Dual Pixel CMOS AF II with 651 focus points</li>
-        <li>4K UHD 30p video recording</li>
-        <li>Vari-angle touchscreen display</li>
-    </ul>
-
-    <h3>Getting Started</h3>
-    <ol>
-        <li>Charge the battery fully before first use.</li>
-        <li>Insert an SD card (UHS-II recommended).</li>
-        <li>Attach the RF-S lens and power on the camera.</li>
-        <li>Set date, time, and image quality in the menu.</li>
-    </ol>
-
-    <h3 id="glossary">Glossary</h3>
-    <dl>
-        <dt><dfn>Dual Pixel CMOS AF</dfn></dt>
-        <dd>Canon's autofocus technology that uses every pixel on the sensor for phase-detection focusing.</dd>
-        <dt><dfn>APS-C</dfn></dt>
-        <dd>A sensor format smaller than full-frame, giving a 1.6x crop factor.</dd>
-    </dl>
-
-    <!-- SPECS + ASIDE LAYOUT -->
     <div class="specs-with-aside">
         <div class="specs-main">
             <h3>Full Specifications</h3>
@@ -253,171 +209,19 @@ Weight:      375g (body only)
                 <thead>
                     <tr><th>Spec</th><th>Detail</th></tr>
                 </thead>
-                <tbody>
-                    <tr><td>Sensor</td><td>24.2MP APS-C CMOS</td></tr>
-                    <tr><td>Processor</td><td>DIGIC X</td></tr>
-                    <tr><td>ISO Range</td><td>100–32000 (expandable to 51200)</td></tr>
-                    <tr><td>Autofocus</td><td>Dual Pixel CMOS AF II, 651 points</td></tr>
-                    <tr><td>Video</td><td>4K UHD 30p, Full HD 120p</td></tr>
-                    <tr><td>Display</td><td>3.0" Vari-angle touchscreen</td></tr>
-                    <tr><td>Weight</td><td>375g (body only)</td></tr>
+                <tbody id="specsTableBody">
+                    <tr><td colspan="2">Loading specifications...</td></tr>
                 </tbody>
-                <tfoot>
-                    <tr><td colspan="2">Specifications sourced from Canon's official datasheet.</td></tr>
-                </tfoot>
             </table>
         </div>
-
-        <!-- ASIDE -->
-        <aside class="specs-aside">
-            <h4>Pro Tips</h4>
-            <ul>
-                <li>Pair with the RF-S 18-45mm kit lens for everyday shooting.</li>
-                <li>Use UHS-II SD cards for smooth 4K recording.</li>
-                <li>Enable "Silent Mode" for discreet street photography.</li>
-            </ul>
-
-            <h4>What's in the Box</h4>
-            <ul>
-                <li>EOS R50 Camera Body</li>
-                <li>LP-E17 Battery Pack</li>
-                <li>Battery Charger</li>
-                <li>Camera Strap</li>
-            </ul>
-
-            <h4>Note</h4>
-            <p>Specifications are sourced from Canon's official datasheet and may change without prior notice.</p>
-        </aside>
     </div>
 
+    <!-- ================= PDF DATASHEET ================= -->
     <p class="pdf-link">📄 <a href="pdf/canon-eos-r50-datasheet.pdf" target="_blank">Download full spec sheet (PDF)</a></p>
     <embed class="pdf-embed" src="pdf/canon-eos-r50-datasheet.pdf" type="application/pdf" width="100%" height="700">
 </section>
 
-<hr>
-
-<!-- ================= BRAND NOTE ================= -->
-<section class="brand-note">
-    <p>Known in Japan as <ruby>キヤノン<rt>Canon</rt></ruby>, this brand continues a decades-long legacy of precision optics.</p>
-</section>
-
-<hr>
-
-<!-- ================= RECENTLY VIEWED ================= -->
-<section class="recently-viewed">
-    <h2>Recently Viewed</h2>
-    <div id="recentlyViewedList" class="recent-list"></div>
-</section>
-
 <hr id="bottom">
-
-<!-- ================= CUSTOMER REVIEWS ================= -->
-<section class="reviews-display-section">
-    <h2>Customer Reviews</h2>
-
-    <!-- REVIEW 1 -->
-    <article class="review-card">
-        <header class="review-header">
-            <div class="review-avatar">JD</div>
-            <div class="review-meta">
-                <h4>Juan Dela Cruz</h4>
-                <div class="review-stars">★★★★★</div>
-            </div>
-            <span class="review-date">Sept 15, 2026</span>
-        </header>
-        <blockquote>
-            <q>Perfect for beginners. The autofocus is incredibly fast and the 4K video quality blew me away.</q>
-            <cite>— Verified Buyer</cite>
-        </blockquote>
-    </article>
-
-    <!-- REVIEW 2 -->
-    <article class="review-card">
-        <header class="review-header">
-            <div class="review-avatar">MS</div>
-            <div class="review-meta">
-                <h4>Maria Santos</h4>
-                <div class="review-stars">★★★★☆</div>
-            </div>
-            <span class="review-date">Sept 10, 2026</span>
-        </header>
-        <blockquote>
-            <q>Lightweight and easy to carry around. Battery could last longer, but overall a solid camera.</q>
-            <cite>— Verified Buyer</cite>
-        </blockquote>
-    </article>
-
-    <!-- REVIEW 3 -->
-    <article class="review-card">
-        <header class="review-header">
-            <div class="review-avatar">AR</div>
-            <div class="review-meta">
-                <h4>Alex Reyes</h4>
-                <div class="review-stars">★★★★★</div>
-            </div>
-            <span class="review-date">Sept 5, 2026</span>
-        </header>
-        <blockquote>
-            <q>Best value mirrorless camera in its price range. Highly recommended for content creators.</q>
-            <cite>— Verified Buyer</cite>
-        </blockquote>
-    </article>
-</section>
-
-<hr>
-
-<!-- ================= REVIEW FORM ================= -->
-<section class="review-section">
-    <h2>Write a Review</h2>
-    <form id="reviewForm" onsubmit="return submitReview(event);">
-
-        <!-- 5-STAR RATING -->
-        <div class="star-rating-block">
-            <label class="star-rating-label">Your Rating:</label>
-            <div class="star-rating" id="starRating">
-                <input type="radio" id="star5" name="rating" value="5" required>
-                <label for="star5" title="5 stars">★</label>
-                <input type="radio" id="star4" name="rating" value="4">
-                <label for="star4" title="4 stars">★</label>
-                <input type="radio" id="star3" name="rating" value="3">
-                <label for="star3" title="3 stars">★</label>
-                <input type="radio" id="star2" name="rating" value="2">
-                <label for="star2" title="2 stars">★</label>
-                <input type="radio" id="star1" name="rating" value="1">
-                <label for="star1" title="1 star">★</label>
-            </div>
-            <small id="starFeedback" class="star-feedback"></small>
-        </div>
-
-        <!-- COMMENT -->
-        <div>
-            <label for="reviewText">Your Review:</label>
-            <textarea id="reviewText" name="reviewText" rows="5" placeholder="Share your experience with this product..." required></textarea>
-            <small id="reviewTextError" class="field-error"></small>
-        </div>
-
-        <!-- UPLOAD -->
-        <div>
-            <label>Add Photo or Video (optional):</label>
-            <label for="reviewMedia" class="upload-ui">
-                <i data-lucide="upload-cloud"></i>
-                <span class="upload-title">Click to upload</span>
-                <span class="upload-hint">PNG, JPG, MP4 up to 10MB</span>
-                <input type="file" id="reviewMedia" name="reviewMedia" accept="image/*, video/*">
-            </label>
-            <div id="mediaPreview" class="media-preview"></div>
-        </div>
-
-        <!-- ANONYMOUS CHECKBOX -->
-        <label class="checkbox-label">
-            <input type="checkbox" id="reviewAnonymous" name="reviewAnonymous">
-            <span class="checkbox-box"></span>
-            <span class="checkbox-text">Post my review anonymously</span>
-        </label>
-
-        <button type="submit">Submit Review</button>
-    </form>
-</section>
 
 <p class="back-links"><a href="#top">Back to Top ↑</a> | <a href="#bottom">Jump to Bottom ↓</a></p>
 
@@ -428,50 +232,6 @@ Weight:      375g (body only)
     <div class="footer-brands">
         <span>CANON</span><span>SONY</span><span>NIKON</span><span>FUJIFILM</span>
         <span>Panasonic</span><span>GoPro</span><span>DJI</span><span>KODAK</span>
-    </div>
-    <div class="footer-main">
-        <div class="footer-column footer-brand-info">
-            <h2>Lente</h2>
-            <p>Capture what matters with cameras and gear made for every kind of creator.</p>
-            <p><strong>Email:</strong> hello@lente.com</p>
-            <p><strong>Phone:</strong> +63 912 345 6789</p>
-        </div>
-        <div class="footer-column">
-            <h3>Customer Service</h3>
-            <a href="contact.html">Contact Us</a>
-            <a href="shipping.html">Shipping Information</a>
-            <a href="returns.html">Returns &amp; Refunds</a>
-            <a href="faqs.html">FAQs</a>
-        </div>
-        <div class="footer-column">
-            <h3>Shop</h3>
-            <a href="shop.html">All Products</a>
-            <a href="index.html#best-selling">Best Selling</a>
-            <a href="shop.html">New Arrivals</a>
-            <a href="shop.html#accessories">Camera Accessories</a>
-        </div>
-        <div class="footer-column">
-            <h3>About Lente</h3>
-            <a href="index.html#about">About Us</a>
-            <a href="our-story.html">Our Story</a>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="terms.html">Terms &amp; Conditions</a>
-        </div>
-        <div class="footer-column footer-social">
-            <h3>Follow Us</h3>
-            <div class="social-links">
-                <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
-                </a>
-            </div>
-            <p>Stay connected with Lente.</p>
-        </div>
     </div>
     <div class="footer-bottom">
         <p>© 2026 Lente. All Rights Reserved.</p>
@@ -488,40 +248,99 @@ Weight:      375g (body only)
     <div class="search-modal">
         <div class="search-bar-wrap">
             <i data-lucide="search"></i>
-            <input
-                type="text"
-                class="search-input"
-                id="searchInput"
-                placeholder="Search cameras, brands, accessories..."
-                autocomplete="off"
-            >
-            <button type="button" class="search-close" onclick="closeSearch()" aria-label="Close">
-                ✕
-            </button>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search cameras..." autocomplete="off">
+            <button type="button" class="search-close" onclick="closeSearch()" aria-label="Close">✕</button>
         </div>
-        <div class="search-body" id="searchBody">
-            <div class="search-quick">
-                <span>Popular Searches</span>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#action">Action Cameras</a>
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="shop.html#accessories">Accessories</a>
-            </div>
-        </div>
+        <div class="search-body" id="searchBody"></div>
     </div>
 </div>
 
 <!-- ================= SCRIPTS ================= -->
 <script>
-    const UNIT_PRICE = 38998;
+    let currentUnitPrice = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof PRODUCTS === 'undefined') {
+            alert('Error: product-data.js is missing or not loaded properly.');
+            return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const itemId = params.get('item');
+
+        let product = PRODUCTS['canon-eos-r50']; 
+
+        if (itemId && PRODUCTS[itemId]) {
+            product = PRODUCTS[itemId];
+        }
+
+        // 1. Palitan ang Title, Presyo, at Description
+        document.getElementById('mainTitle').innerHTML = `${product.name}<em>${product.category || 'Camera'}</em>`;
+        document.getElementById('mainPrice').innerText = `₱${product.price.toLocaleString('en-PH')}`;
+        document.getElementById('mainDesc').innerText = product.desc;
+        document.title = `${product.name} — Lente`;
+
+        // 2. Palitan ang Breadcrumbs
+        document.getElementById('breadcrumbBrand').innerText = product.brand;
+        document.getElementById('breadcrumbName').innerText = product.name;
+
+        // 3. Rating
+        document.getElementById('mainRating').innerHTML = `<span class="star">★</span> ${product.rating || '0'} (${product.reviews || '0'} Reviews)`;
+
+        // 4. Old Price & Discount
+        const oldPriceEl = document.getElementById('oldPrice');
+        const discountBadge = document.getElementById('discountBadge');
+        if (product.oldPrice) {
+            oldPriceEl.innerText = `₱${product.oldPrice.toLocaleString('en-PH')}`;
+            oldPriceEl.style.display = 'inline';
+        } else {
+            oldPriceEl.style.display = 'none';
+        }
+        if (product.discount) {
+            discountBadge.innerText = product.discount;
+            discountBadge.style.display = 'inline-block';
+        } else {
+            discountBadge.style.display = 'none';
+        }
+
+        // 5. Image at Thumbnails
+        const imgSrc = product.image || 'images/products/canon-eos-r50.png';
+        document.getElementById('mainProductImage').src = imgSrc;
+        document.getElementById('mainCaption').innerText = `${product.name} — High-quality camera for creators.`;
+        
+        document.querySelectorAll('.thumb-img').forEach(thumb => {
+            thumb.src = imgSrc;
+        });
+
+        // 6. Specs Table at Quick Specs
+        const specsTableBody = document.getElementById('specsTableBody');
+        const quickSpecsContent = document.getElementById('quickSpecsContent');
+        
+        if (specsTableBody && product.specs) {
+            specsTableBody.innerHTML = ''; 
+            let quickSpecsText = '';
+            
+            for (const [key, value] of Object.entries(product.specs)) {
+                specsTableBody.innerHTML += `<tr><td>${key}</td><td>${value}</td></tr>`;
+                quickSpecsText += `${key.padEnd(12)}: ${value}\n`;
+            }
+            
+            if (quickSpecsContent) {
+                quickSpecsContent.innerText = quickSpecsText;
+            }
+        } else if (specsTableBody) {
+            specsTableBody.innerHTML = `<tr><td colspan="2">Specifications not available.</td></tr>`;
+        }
+
+        currentUnitPrice = product.price;
+        multiplication(); 
+
+        if (window.lucide) lucide.createIcons();
+    });
 
     function multiplication() {
         const qty = parseInt(document.getElementById('qtyInput').value, 10) || 1;
-        const total = qty * UNIT_PRICE;
+        const total = qty * currentUnitPrice;
         document.getElementById('totalPrice').textContent = total.toLocaleString('en-PH');
     }
 
@@ -530,216 +349,19 @@ Weight:      375g (body only)
         el.hidden = !el.hidden;
     }
 
-    /* ===== STAR RATING ===== */
-    const starInputs = document.querySelectorAll('#starRating input');
-    const starFeedback = document.getElementById('starFeedback');
-    const ratingLabels = { '5': 'Excellent', '4': 'Very Good', '3': 'Good', '2': 'Fair', '1': 'Poor' };
-
-    starInputs.forEach(input => {
-        input.addEventListener('change', () => {
-            starFeedback.textContent = ratingLabels[input.value] || '';
-            starFeedback.style.color = '';
-        });
-    });
-
-    /* ===== MEDIA PREVIEW ===== */
-    const mediaInput = document.getElementById('reviewMedia');
-    const mediaPreview = document.getElementById('mediaPreview');
-
-    mediaInput.addEventListener('change', () => {
-        mediaPreview.innerHTML = '';
-        const file = mediaInput.files[0];
-        if (!file) return;
-
-        const url = URL.createObjectURL(file);
-        const wrap = document.createElement('div');
-        wrap.className = 'preview-item';
-
-        if (file.type.startsWith('image/')) {
-            const img = document.createElement('img');
-            img.src = url;
-            img.alt = 'Preview';
-            wrap.appendChild(img);
-        } else if (file.type.startsWith('video/')) {
-            const video = document.createElement('video');
-            video.src = url;
-            video.controls = true;
-            wrap.appendChild(video);
-        }
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'preview-remove';
-        removeBtn.innerHTML = '×';
-        removeBtn.onclick = () => {
-            mediaInput.value = '';
-            mediaPreview.innerHTML = '';
-        };
-        wrap.appendChild(removeBtn);
-        mediaPreview.appendChild(wrap);
-    });
-
-    /* ===== SUBMIT REVIEW ===== */
-    function submitReview(event) {
-        event.preventDefault();
-
-        const rating = document.querySelector('input[name="rating"]:checked');
-        const text = document.getElementById('reviewText').value.trim();
-        const textErr = document.getElementById('reviewTextError');
-        const anonymous = document.getElementById('reviewAnonymous').checked;
-
-        if (!rating) {
-            starFeedback.textContent = 'Please select a rating.';
-            starFeedback.style.color = '#d94a4a';
-            return false;
-        }
-
-        if (text.length < 5) {
-            textErr.textContent = 'Please write at least a few words.';
-            return false;
-        }
-
-        textErr.textContent = '';
-        const msg = anonymous
-            ? `Thanks for your anonymous review! (${rating.value} stars)`
-            : `Thanks for your review! (${rating.value} stars)`;
-        alert(msg);
-        return false;
+    function addToCart() {
+        alert('Added to cart! (Note: Connected to database in the actual system)');
     }
-
-    /* ===== RECENTLY VIEWED (stack) ===== */
-    const recentlyViewedStack = ['Sony ZV-E10 II', 'GoPro HERO13 Black', 'Fujifilm Instax Mini 12'];
-
-    function pushRecentlyViewed(name) {
-        recentlyViewedStack.push(name);
-        renderRecentlyViewed();
-    }
-
-    function renderRecentlyViewed() {
-        const container = document.getElementById('recentlyViewedList');
-        container.innerHTML = '';
-        for (let i = recentlyViewedStack.length - 1; i >= 0; i--) {
-            const chip = document.createElement('span');
-            chip.className = 'recent-chip';
-            chip.textContent = recentlyViewedStack[i];
-            container.appendChild(chip);
-        }
-    }
-
-    /* ===== Y KEY ===== */
-    document.addEventListener('keydown', function (e) {
-        const tag = document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (e.key.toLowerCase() === 'y') {
-            pushRecentlyViewed('Canon EOS R50');
-            alert('Y pressed — item added to Recently Viewed!');
-        }
-    });
-
-    /* ==================================================
-       SEARCH OVERLAY
-    ================================================== */
-    const searchDatabase = [
-        { name: 'Canon EOS R50', category: 'Mirrorless', price: '₱38,998', image: 'images/products/canon-eos-r50.png', url: 'product_detail.html' },
-        { name: 'Canon EOS R10', category: 'Mirrorless', price: '₱46,999', image: 'images/products/canon-eos-r10.png', url: 'product_detail.html' },
-        { name: 'Canon EOS R8', category: 'Mirrorless', price: '₱89,999', image: 'images/products/canon-eos-r8.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 5D Mark IV', category: 'DSLR', price: '₱189,999', image: 'images/products/canon-eos-5d-iv.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 90D', category: 'DSLR', price: '₱79,999', image: 'images/products/canon-eos-90d.png', url: 'product_detail.html' },
-        { name: 'Canon EOS 250D', category: 'DSLR', price: '₱44,999', image: 'images/products/canon-eos-250d.png', url: 'product_detail.html' },
-        { name: 'Sony ZV-E10 II', category: 'Vlog', price: '₱54,999', image: 'images/products/sony-zv-e10-ii.png', url: 'product_detail.html' },
-        { name: 'Sony Alpha 6700', category: 'Mirrorless', price: '₱79,999', image: 'images/products/sony-alpha-6700.png', url: 'product_detail.html' },
-        { name: 'Sony A6400', category: 'Mirrorless', price: '₱42,999', image: 'images/products/sony-a6400.png', url: 'product_detail.html' },
-        { name: 'Nikon Z50', category: 'Mirrorless', price: '₱49,999', image: 'images/products/nikon-z50.png', url: 'product_detail.html' },
-        { name: 'Nikon D7500', category: 'DSLR', price: '₱89,999', image: 'images/products/nikon-d7500.png', url: 'product_detail.html' },
-        { name: 'Nikon D5600', category: 'DSLR', price: '₱54,999', image: 'images/products/nikon-d5600.png', url: 'product_detail.html' },
-        { name: 'Fujifilm Instax Mini 12', category: 'Film', price: '₱8,999', image: 'images/products/fujifilm-instax-mini-12.png', url: 'product_detail.html' },
-        { name: 'Fujifilm X100VI', category: 'Digicam', price: '₱89,999', image: 'images/products/fujifilm-x100vi.png', url: 'product_detail.html' },
-        { name: 'KODAK PIXPRO FZ55', category: 'Digicam', price: '₱12,999', image: 'images/products/kodak-pixpro-fz55.png', url: 'product_detail.html' },
-        { name: 'GoPro HERO13 Black', category: 'Action', price: '₱22,999', image: 'images/products/gopro-hero13-black.png', url: 'product_detail.html' },
-        { name: 'DJI Osmo Action', category: 'Action', price: '₱19,999', image: 'images/products/dji-osmo-action.png', url: 'product_detail.html' }
-    ];
 
     const searchOverlay = document.getElementById('searchOverlay');
-    const searchInput = document.getElementById('searchInput');
-    const searchBody = document.getElementById('searchBody');
-
     function openSearch() {
         searchOverlay.classList.add('active');
-        setTimeout(() => searchInput.focus(), 100);
+        setTimeout(() => document.getElementById('searchInput').focus(), 100);
     }
-
     function closeSearch() {
         searchOverlay.classList.remove('active');
-        searchInput.value = '';
-        resetSearchBody();
+        document.getElementById('searchInput').value = '';
     }
-
-    function resetSearchBody() {
-        searchBody.innerHTML = `
-            <div class="search-quick">
-                <span>Popular Searches</span>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#action">Action Cameras</a>
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="shop.html#accessories">Accessories</a>
-            </div>
-        `;
-    }
-
-    function runSearch(query) {
-        query = query.toLowerCase().trim();
-        if (!query) { resetSearchBody(); return; }
-
-        const results = searchDatabase.filter(p =>
-            p.name.toLowerCase().includes(query) ||
-            p.category.toLowerCase().includes(query)
-        );
-
-        if (results.length === 0) {
-            searchBody.innerHTML = `<p class="search-empty">No products found for "<strong>${query}</strong>"</p>`;
-            return;
-        }
-
-        searchBody.innerHTML = `
-            <div class="search-section-label">${results.length} Result${results.length > 1 ? 's' : ''}</div>
-            ${results.map(p => `
-                <a href="${p.url}" class="search-result">
-                    <div class="search-result-img"><img src="${p.image}" alt="${p.name}"></div>
-                    <div class="search-result-info">
-                        <h4>${p.name}</h4>
-                        <p>${p.category}</p>
-                    </div>
-                    <div class="search-result-price">${p.price}</div>
-                </a>
-            `).join('')}
-        `;
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => runSearch(e.target.value));
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && searchOverlay && searchOverlay.classList.contains('active')) {
-            closeSearch();
-        }
-    });
-
-    if (searchOverlay) {
-        searchOverlay.addEventListener('click', (e) => {
-            if (e.target === searchOverlay) closeSearch();
-        });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        pushRecentlyViewed('Canon EOS R50');
-        multiplication();
-        lucide.createIcons();
-    });
 </script>
 
 </body>

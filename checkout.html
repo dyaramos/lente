@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — Lente</title>
+    <link rel="stylesheet" href="cart.css">
+    <link rel="stylesheet" href="search.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="theme.js"></script>
+</head>
+<body>
+
+<header class="main-header">
+    <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+    </nav>
+    <a href="index.html" class="logo">
+        <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
+    </a>
+</header>
+
+<main style="padding: 40px; max-width: 800px; margin: auto;">
+    <h1>Checkout</h1>
+    <p>Please fill in your shipping details to complete the order.</p>
+
+    <!-- ANG FORM NA ITO ANG MAG-SASAVE SA DATABASE -->
+    <form method="POST" action="/place_order" style="background: white; padding: 20px; border-radius: 10px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        
+        <!-- Hidden inputs galing sa Cart -->
+        <input type="hidden" name="item" value="{{ request.form.get('item', 'Unknown Item') }}">
+        <input type="hidden" name="price" value="{{ request.form.get('price', '0') }}">
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">Full Name</label>
+            <input type="text" name="name" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">Phone Number</label>
+            <input type="text" name="phone" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">Complete Address</label>
+            <textarea name="address" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;" placeholder="House No, Street, Barangay, City, Province"></textarea>
+        </div>
+
+        <button type="submit" style="background: #9b6bf2; color: white; padding: 12px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
+            Place Order Now
+        </button>
+    </form>
+</main>
+
+</body>
+</html>

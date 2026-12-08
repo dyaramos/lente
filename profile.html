@@ -7,7 +7,11 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="search.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="theme.js"></script>
+    <script src="theme.js">// Check kung galing sa checkout na kulang ang address
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('error') === 'missing_address') {
+    alert('Please complete your shipping address first before checking out.');
+}</script>
     <style>
         /* ==================================================
            PROFILE PAGE — Lente
