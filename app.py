@@ -140,7 +140,7 @@ def update_profile():
     session['user_email'] = new_email
     return redirect(url_for('profile'))
 
-# --- CHECKOUT / ORDER (Naka-save na sa Database) ---
+# --- CHECKOUT / ORDER ---
 @app.route("/checkout", methods=["POST"])
 def checkout():
     if 'user_email' not in session:
@@ -160,8 +160,8 @@ def checkout():
     # Titingnan kung kumpleto na ba ang address
     if not user['house'] or not user['brgy'] or not user['city']:
         con.close()
-        # Kung kulang, i-redirect sa profile page
-        return redirect(url_for('profile', error='missing_address'))
+        # Ipapakita ulit ang cart page, pero may error message
+        return render_template("cart.html", error="Please complete your shipping address in your Account before checking out.")
 
     # Kung kumpleto, i-save sa orders table
     user_name = user['name']

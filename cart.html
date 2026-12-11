@@ -72,6 +72,17 @@
 
 <main>
 
+<!-- ================= ERROR BANNER (Kung Kulang ang Address) ================= -->
+{% if error %}
+<div style="width: 90%; max-width: 1200px; margin: 20px auto; padding: 16px 20px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);">
+    <div style="display: flex; align-items: center; gap: 12px; color: #dc2626; font-weight: 600; font-size: 13.5px;">
+        <i data-lucide="alert-circle" style="width: 20px; height: 20px; flex-shrink: 0;"></i>
+        <span>{{ error }}</span>
+    </div>
+    <a href="/profile" style="background: #dc2626; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700; transition: background 0.2s ease;">Update Profile</a>
+</div>
+{% endif %}
+
 <!-- ================= CART HEADER ================= -->
 <section class="cart-header-section">
     <h1>Shopping Cart</h1>
@@ -101,12 +112,12 @@
                 <span class="checkbox-box"></span>
             </label>
 
-            <a href="product_detail.html" class="cart-item-image">
+            <a href="product_detail.html?item=canon-eos-r50" class="cart-item-image">
                 <img src="images/products/canon-eos-r50.png" alt="Canon EOS R50">
             </a>
 
             <div class="cart-item-info">
-                <a href="product_detail.html" class="cart-item-title">Canon EOS R50</a>
+                <a href="product_detail.html?item=canon-eos-r50" class="cart-item-title">Canon EOS R50</a>
                 <p class="cart-item-desc">Mirrorless Camera — Black</p>
                 <p class="cart-item-price">₱38,998</p>
             </div>
@@ -132,12 +143,12 @@
                 <span class="checkbox-box"></span>
             </label>
 
-            <a href="product_detail.html" class="cart-item-image">
+            <a href="product_detail.html?item=gopro-hero13-black" class="cart-item-image">
                 <img src="images/products/gopro-hero13-black.png" alt="GoPro HERO13 Black">
             </a>
 
             <div class="cart-item-info">
-                <a href="product_detail.html" class="cart-item-title">GoPro HERO13 Black</a>
+                <a href="product_detail.html?item=gopro-hero13-black" class="cart-item-title">GoPro HERO13 Black</a>
                 <p class="cart-item-desc">Action Camera</p>
                 <p class="cart-item-price">₱22,999</p>
             </div>
@@ -163,12 +174,12 @@
                 <span class="checkbox-box"></span>
             </label>
 
-            <a href="product_detail.html" class="cart-item-image">
+            <a href="product_detail.html?item=fujifilm-instax-mini-12" class="cart-item-image">
                 <img src="images/products/fujifilm-instax-mini-12.png" alt="Fujifilm Instax Mini 12">
             </a>
 
             <div class="cart-item-info">
-                <a href="product_detail.html" class="cart-item-title">Fujifilm Instax Mini 12</a>
+                <a href="product_detail.html?item=fujifilm-instax-mini-12" class="cart-item-title">Fujifilm Instax Mini 12</a>
                 <p class="cart-item-desc">Instant Camera</p>
                 <p class="cart-item-price">₱8,999</p>
             </div>
@@ -228,7 +239,7 @@
             <span>₱<span id="total">79,515</span></span>
         </div>
 
-        <!-- CHECKOUT FORM (Para ma-save sa Flask DB) -->
+        <!-- CHECKOUT FORM -->
         <form method="POST" action="/checkout" id="checkoutForm">
             <input type="hidden" name="item" id="hiddenItems" value="Canon EOS R50, GoPro HERO13 Black, Fujifilm Instax Mini 12">
             <input type="hidden" name="price" id="hiddenPrice" value="79515">
@@ -386,10 +397,6 @@
 
 <!-- ================= SCRIPTS ================= -->
 <script>
-    /* ==================================================
-       CART — multiplication() + stack (based on blackboard)
-    ================================================== */
-
     const cartStack = [
         { id: 1, name: 'Canon EOS R50',          price: 38998, qty: 1, selected: true },
         { id: 2, name: 'GoPro HERO13 Black',     price: 22999, qty: 1, selected: true },
@@ -496,9 +503,6 @@
         }
     }
 
-    /* ==================================================
-       SEARCH OVERLAY
-    ================================================== */
     const searchOverlay = document.getElementById('searchOverlay');
     const searchInput = document.getElementById('searchInput');
     const searchBody = document.getElementById('searchBody');
