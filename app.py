@@ -36,6 +36,16 @@ def init_db():
             status TEXT DEFAULT 'Pending'
         );
     """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS cart_items (
+            id INTEGER PRIMARY KEY, 
+            user_email TEXT, 
+            product_id TEXT, 
+            product_name TEXT, 
+            price INTEGER, 
+            image TEXT
+        );
+    """)
     con.commit()
     con.close()
 
@@ -51,7 +61,52 @@ def home(): return render_template("index.html")
 def shop(): return render_template("shop.html")
 
 @app.route("/cart")
-def cart(): return render_template("cart.html")
+def cart():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    con = sqlite3.connect("lente.db")
+    con.row_factory = sqlite3.Row
+    cur = con.cursor()
+    
+    cur.execute("SELECT * FROM cart_items WHERE user_email=?", (session['user_email'],))
+    cart_items = cur.fetchall()
+    con.close()
+    
+    return render_template("cart.html", cart_items=cart_items)
+
+@app.route("/add_to_cart", methods=["POST"])
+def add_to_cart():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    product_id = request.form.get("product_id")
+    product_name = request.form.get("product_name")
+    price = request.form.get("price")
+    image = request.form.get("image")
+    
+    if product_id and product_name:
+        con = sqlite3.connect("lente.db")
+        cur = con.cursor()
+        cur.execute("INSERT INTO cart_items (user_email, product_id, product_name, price, image) VALUES (?, ?, ?, ?, ?)", 
+                    (session['user_email'], product_id, product_name, price, image))
+        con.commit()
+        con.close()
+        
+    return redirect(url_for('cart'))
+
+@app.route("/remove_from_cart/<int:item_id>")
+def remove_from_cart(item_id):
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    con = sqlite3.connect("lente.db")
+    cur = con.cursor()
+    cur.execute("DELETE FROM cart_items WHERE id=? AND user_email=?", (item_id, session['user_email']))
+    con.commit()
+    con.close()
+    
+    return redirect(url_for('cart'))
 
 @app.route("/login", methods=["GET"])
 def login_page(): return render_template("login.html")
@@ -140,44 +195,58 @@ def update_profile():
     session['user_email'] = new_email
     return redirect(url_for('profile'))
 
-# --- CHECKOUT / ORDER ---
+# --- CHECKOUT / ORDER (May Safety Net na) ---
 @app.route("/checkout", methods=["POST"])
 def checkout():
     if 'user_email' not in session:
         return redirect(url_for('login_page'))
         
-    item = request.form.get("item", "Unknown Item")
-    total_price = request.form.get("price", 0)
-    
     con = sqlite3.connect("lente.db")
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     
+    # Kunin lahat ng items sa cart ng user
+    cur.execute("SELECT * FROM cart_items WHERE user_email=?", (session['user_email'],))
+    cart_items = cur.fetchall()
+    
+    if not cart_items:
+        con.close()
+        return "Walang laman ang cart. <a href='/shop'>Bumalik sa Shop</a>"
+        
     # Kunin ang user details
     cur.execute("SELECT * FROM users WHERE email=?", (session['user_email'],))
     user = cur.fetchone()
     
-    # Titingnan kung kumpleto na ba ang address
-    if not user['house'] or not user['brgy'] or not user['city']:
+    # SAFETY NET: Kung wala yung user sa DB (e.g. nabura yung lente.db), i-logout agad
+    if not user:
         con.close()
-        # Ipapakita ulit ang cart page, pero may error message
-        return render_template("cart.html", error="Please complete your shipping address in your Account before checking out.")
-
+        session.clear()
+        return redirect(url_for('login_page'))
+    
+    # Check kung kumpleto ang address
+    if not user['house'] or not user['city']:
+        con.close()
+        return render_template("cart.html", cart_items=cart_items, error="Please complete your shipping address in your Account before checking out.")
+        
     # Kung kumpleto, i-save sa orders table
+    item_names = ", ".join([item['product_name'] for item in cart_items])
+    total_price = sum([item['price'] for item in cart_items])
     user_name = user['name']
     address = f"{user['house']}, {user['brgy']}, {user['city']}, {user['province']}, {user['region']}".strip(", ")
     
     cur.execute("""
         INSERT INTO orders (user_email, item_name, item_price, shipping_address, status) 
         VALUES (?, ?, ?, ?, 'Pending')
-    """, (session['user_email'], item, total_price, address))
-    
+    """, (session['user_email'], item_names, total_price, address))
     order_id = cur.lastrowid
+    
+    # Burahin na ang laman ng cart_items table
+    cur.execute("DELETE FROM cart_items WHERE user_email=?", (session['user_email'],))
+    
     con.commit()
     con.close()
     
-    # Ipapasa sa order_confirmation.html
-    return render_template("order_confirmation.html", order_id=order_id, item=item, user_name=user_name, address=address)
+    return render_template("order_confirmation.html", order_id=order_id, item=item_names, user_name=user_name, address=address)
 
 # --- LOGOUT ---
 @app.route("/logout")

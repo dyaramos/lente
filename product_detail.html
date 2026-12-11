@@ -9,7 +9,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
     <script src="auth.js"></script>
-    <!-- Naka-load dito yung product-data.js -->
     <script src="product-data.js"></script>
 </head>
 
@@ -58,9 +57,9 @@
             <i data-lucide="search"></i>
         </button>
         <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile"><i data-lucide="user-round"></i></a>
-        <a href="cart.html" class="cart-btn">
+        <a href="/cart" class="cart-btn">
             <i data-lucide="shopping-cart"></i>
-            <span>3 Items</span>
+            <span>Cart</span>
         </a>
     </div>
 </header>
@@ -154,9 +153,17 @@
         </div>
 
         <div class="action-buttons">
-            <button type="button" class="btn-cart" onclick="addToCart()">
-                <img src="images/logotext1.png" alt="" class="btn-logo"> Add to Cart
-            </button>
+            <!-- BAGONG FORM PARA SA ADD TO CART -->
+            <form method="POST" action="/add_to_cart" style="flex: 1; display: flex;">
+                <input type="hidden" name="product_id" id="cartProductId" value="">
+                <input type="hidden" name="product_name" id="cartProductName" value="">
+                <input type="hidden" name="price" id="cartPrice" value="0">
+                <input type="hidden" name="image" id="cartImage" value="">
+                
+                <button type="submit" class="btn-cart" style="width: 100%;">
+                    <img src="images/logotext1.png" alt="" class="btn-logo"> Add to Cart
+                </button>
+            </form>
             <button type="button" class="btn-wishlist">♡ Wishlist</button>
         </div>
 
@@ -172,7 +179,6 @@ Loading...
 <hr>
 
 <!-- ================= MEDIA (Video & Audio) ================= -->
-<!-- Eto yung lalabas sa lahat ng products. Nasa loob lang ng product_detail.html kaya dynamic na. -->
 <section class="media-section">
     <h2>See It In Action</h2>
     <div class="media-grid">
@@ -332,6 +338,19 @@ Loading...
             specsTableBody.innerHTML = `<tr><td colspan="2">Specifications not available.</td></tr>`;
         }
 
+        // 7. I-setup ang Hidden Inputs para sa Add to Cart
+        const cartProductId = document.getElementById('cartProductId');
+        const cartProductName = document.getElementById('cartProductName');
+        const cartPrice = document.getElementById('cartPrice');
+        const cartImage = document.getElementById('cartImage');
+
+        if (cartProductId) {
+            cartProductId.value = itemId || 'canon-eos-r50';
+            cartProductName.value = product.name;
+            cartPrice.value = product.price;
+            cartImage.value = imgSrc;
+        }
+
         currentUnitPrice = product.price;
         multiplication(); 
 
@@ -347,10 +366,6 @@ Loading...
     function toggle(id) {
         const el = document.getElementById(id);
         el.hidden = !el.hidden;
-    }
-
-    function addToCart() {
-        alert('Added to cart! (Note: Connected to database in the actual system)');
     }
 
     const searchOverlay = document.getElementById('searchOverlay');
