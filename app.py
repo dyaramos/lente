@@ -42,16 +42,24 @@ def init_db():
         );
     """)
     
-    # 4. Reviews Table (DINAGDAGAN NG IMAGE COLUMN)
+    # 4. Reviews Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY, product_id TEXT, user_name TEXT, 
             rating INTEGER, comment TEXT, date_posted TEXT, image TEXT
         );
     """)
+    
+    # 5. Products Stock Table
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS product_stocks (
+            product_id TEXT PRIMARY KEY, 
+            stock INTEGER DEFAULT 10
+        );
+    """)
     con.commit()
     
-    # 5. Insert Default Reviews
+    # 6. Insert Default Reviews
     cur.execute("SELECT COUNT(*) FROM reviews")
     if cur.fetchone()[0] == 0:
         default_reviews = [
@@ -110,8 +118,50 @@ def inject_auth_script(response):
 @app.route("/")
 def home(): return render_template("index.html")
 
+# --- SHOP (Auto-generate stocks for all 71 products) ---
 @app.route("/shop")
-def shop(): return render_template("shop.html")
+def shop(): 
+    con = sqlite3.connect("lente.db")
+    cur = con.cursor()
+    
+    # Kopyahin mo lahat ng product IDs na nasa product-data.js mo
+    all_products = [
+        'canon-eos-r50', 'canon-eos-r10', 'canon-eos-r8', 'canon-eos-r6-ii', 'canon-eos-r5', 
+        'canon-eos-r3', 'canon-eos-r100', 'canon-eos-r7', 'canon-eos-5d-iv', 'canon-eos-90d',
+        'canon-eos-250d', 'canon-eos-850d', 'canon-g7x-mark-iii', 'canon-sx740', 'canon-powershot-v10',
+        'sony-a7-iv', 'sony-a7r-v', 'sony-a7c-ii', 'sony-alpha-6700', 'sony-a6400', 'sony-a6100',
+        'sony-alpha-1', 'sony-a9-iii', 'sony-zv-e10-ii', 'sony-zv-1-ii', 'sony-zv-e1', 'sony-zv-1f',
+        'sony-rx100-vii', 'sony-rx10-iv', 'sony-rx100-v',
+        'nikon-z8', 'nikon-z9', 'nikon-z6-iii', 'nikon-z7-ii', 'nikon-z5-ii', 'nikon-z50',
+        'nikon-z30', 'nikon-zfc', 'nikon-zf', 'nikon-d850', 'nikon-d780', 'nikon-d7500',
+        'nikon-d5600', 'nikon-p1000', 'nikon-p950',
+        'fujifilm-x100vi', 'fujifilm-xt5', 'fujifilm-xh2s', 'fujifilm-xh2', 'fujifilm-xt30-ii',
+        'fujifilm-xt50', 'fujifilm-xs20', 'fujifilm-xe4', 'fujifilm-xpro3', 'fujifilm-gfx100-ii',
+        'fujifilm-gfx50s-ii', 'fujifilm-x100v', 'fujifilm-xf10', 'fujifilm-instax-mini-12', 'fujifilm-instax-wide-400',
+        'kodak-pixpro-fz55', 'kodak-pixpro-fz45', 'kodak-pixpro-az405', 'kodak-pixpro-az255',
+        'kodak-pixpro-wpz2', 'kodak-pixpro-fz55-blue', 'kodak-pixpro-fz55-red', 'kodak-pixpro-c1',
+        'kodak-ektar-h35', 'kodak-ektar-h35n', 'kodak-m35', 'kodak-m38', 'kodak-ultramax-400',
+        'kodak-gold-200', 'kodak-colorplus-200',
+        'gopro-hero13-black', 'gopro-hero12-black', 'gopro-hero11-black', 'gopro-hero11-mini',
+        'gopro-hero10-black', 'gopro-hero9-black', 'gopro-hero8-black', 'gopro-hero13-creator',
+        'gopro-max-2', 'gopro-max-2024', 'gopro-volta', 'gopro-media-mod', 'gopro-enduro',
+        'gopro-dual-charger', 'gopro-adventure-kit',
+        'dji-osmo-action-5-pro', 'dji-osmo-action-4', 'dji-osmo-action', 'dji-osmo-pocket-3',
+        'dji-osmo-pocket-3-creator', 'dji-mini-4-pro', 'dji-mini-4-pro-fly-more', 'dji-air-3s',
+        'dji-mavic-3-pro', 'dji-avata-2', 'dji-rs-4-pro', 'dji-rs-4', 'dji-mic-2',
+        'dji-osmo-mobile-6', 'dji-osmo-mobile-se',
+        'samsung-nx30', 'samsung-nx3000', 'samsung-nx2000', 'samsung-nx1000', 'samsung-nx20',
+        'samsung-wb350f', 'samsung-wb1100f', 'samsung-dv150f', 'samsung-st150f'
+    ]
+    
+    # 1. I-insert ang lahat ng products na wala pa sa product_stocks
+    for pid in all_products:
+        cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, 10)", (pid,))
+    
+    con.commit()
+    con.close()
+    
+    return render_template("shop.html")
 
 # --- PRODUCT DETAIL ---
 @app.route("/product_detail")
@@ -124,6 +174,10 @@ def product_detail():
     cur.execute("SELECT * FROM reviews WHERE product_id=?", (item_id,))
     reviews = cur.fetchall()
     
+    cur.execute("SELECT stock FROM product_stocks WHERE product_id=?", (item_id,))
+    stock_row = cur.fetchone()
+    stock = stock_row['stock'] if stock_row else 10
+    
     has_ordered = False
     if 'user_email' in session:
         cur.execute("SELECT * FROM orders WHERE user_email=?", (session['user_email'],))
@@ -135,7 +189,7 @@ def product_detail():
                 has_ordered = True
                 break
     con.close()
-    return render_template("product_detail.html", reviews=reviews, has_ordered=has_ordered, item_id=item_id)
+    return render_template("product_detail.html", reviews=reviews, has_ordered=has_ordered, item_id=item_id, stock=stock)
 
 # --- SUBMIT REVIEW ---
 @app.route("/submit_review", methods=["POST"])
@@ -149,16 +203,12 @@ def submit_review():
     user_name = session.get('user_name')
     date_posted = datetime.now().strftime("%b %d, %Y")
     
-    # --- LOGIC PARA SA PHOTO UPLOAD ---
     image_filename = None
     file = request.files.get("review_photo")
     
     if file and file.filename != '':
         ext = file.filename.rsplit('.', 1)[-1].lower()
-        # Gumawa ng unique filename
         image_filename = f"review_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}"
-        
-        # Siguraduhing may folder (gagawa ito kung wala pa)
         os.makedirs('review_uploads', exist_ok=True)
         file.save(os.path.join('review_uploads', image_filename))
         
@@ -173,7 +223,6 @@ def submit_review():
         con.close()
         
     return redirect(url_for('product_detail', item=product_id))
-
 
 @app.route("/cart")
 def cart():
@@ -203,10 +252,16 @@ def add_to_cart():
         
         con = sqlite3.connect("lente.db")
         cur = con.cursor()
+        
+        # Siguraduhing may stock row muna
+        cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, 10)", (product_id,))
+        
+        # I-save sa cart
         cur.execute("""
             INSERT INTO cart_items (user_email, product_id, product_name, price, image, quantity) 
             VALUES (?, ?, ?, ?, ?, ?)
         """, (session['user_email'], product_id, product_name, total_price, image, quantity))
+        
         con.commit()
         con.close()
     return redirect(url_for('cart'))
@@ -338,6 +393,11 @@ def checkout():
     """, (session['user_email'], item_names, total_price, address, payment_method, date_ordered, quantity))
     
     order_id = cur.lastrowid
+    
+    # DITO NABABAWASAN ANG STOCK (Pagka-checkout)
+    for item in cart_items:
+        cur.execute("UPDATE product_stocks SET stock = stock - ? WHERE product_id=?", (item['quantity'], item['product_id']))
+    
     cur.execute("DELETE FROM cart_items WHERE user_email=?", (session['user_email'],))
     con.commit()
     con.close()
