@@ -861,3 +861,87 @@ body.theme-dark .cart-button { color: #e5e2f5; }
         height: 36px;
     }
 }
+
+/* ===== SHOP MOBILE (paste at the very bottom of shop.css) ===== */
+@media (min-width: 901px) {
+    .filter-open-btn, .filter-close-btn, .filter-backdrop, .mobile-menu-btn { display: none; }
+}
+
+@media (max-width: 900px) {
+    /* Compact breadcrumb and hero */
+    .breadcrumb { width: 92%; margin-top: 10px; padding: 6px 12px; flex-direction: row; font-size: 11px; border-radius: 999px; }
+    .breadcrumb a[href="#top"] { padding: 3px 10px; font-size: 10px; }
+    .shop-hero { width: 92%; margin: 10px auto; padding: 14px; gap: 10px; border-radius: 14px; }
+    .shop-label { font-size: 8px; margin-bottom: 3px; }
+    .shop-hero h1 { font-size: 21px; margin-bottom: 4px; }
+    .shop-hero p { font-size: 10.5px; line-height: 1.4; }
+    .shop-hero-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .hero-stat { padding: 7px 4px; border-radius: 8px; }
+    .hero-stat strong { font-size: 15px; margin-bottom: 2px; }
+    .hero-stat span { font-size: 7.5px; }
+
+    /* Toolbar */
+    .shop-layout { width: 92%; gap: 0; margin-bottom: 30px; }
+    .shop-main { gap: 10px; }
+    .shop-toolbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 9px 10px; }
+    .toolbar-left { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .toolbar-right { width: 100%; flex-direction: row; align-items: center; gap: 8px; }
+    .toolbar-right select { flex: 1; width: auto; padding: 6px 10px; font-size: 11px; }
+    .toolbar-right label,
+    .results-count { font-size: 11px; }
+    .filter-open-btn {
+        order: -1;
+        padding: 7px 14px; border: none; border-radius: 20px;
+        background: var(--holo-gradient); color: #fff;
+        font: 800 11px Arial, sans-serif; cursor: pointer;
+    }
+
+    /* Filter drawer on the left side */
+    main { position: relative; }
+    body.filters-open { overflow: hidden; }
+    body.filters-open main { z-index: 1001; }
+    .shop-sidebar {
+        position: fixed; top: 0; bottom: 0; left: 0;
+        width: 78%; max-width: 280px; max-height: none;
+        overflow-y: auto; gap: 8px; padding: 10px;
+        background: var(--bg-panel);
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+        z-index: 20;
+        transform: translateX(-105%); visibility: hidden;
+        transition: transform 0.3s ease, visibility 0.3s;
+    }
+    body.filters-open .shop-sidebar { transform: translateX(0); visibility: visible; }
+    .shop-sidebar > * { flex-shrink: 0; }
+    .filter-backdrop {
+        position: fixed; inset: 0; z-index: 10;
+        background: rgba(15, 12, 28, 0.5);
+        opacity: 0; visibility: hidden; transition: 0.3s;
+    }
+    body.filters-open .filter-backdrop { opacity: 1; visibility: visible; }
+    .filter-close-btn {
+        align-self: flex-end;
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-fill); color: var(--text-primary); cursor: pointer;
+    }
+    .filter-block { padding: 10px 12px; border-radius: 12px; }
+    .filter-block h3 { font-size: 10px; margin-bottom: 6px; padding-bottom: 5px; }
+    .filter-list { gap: 1px; }
+    .filter-option, .brand-check { padding: 5px 8px; font-size: 11px; }
+    .price-inputs { flex-direction: row; }
+
+    /* Cards: same size as the home page */
+    .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .shop-card { border-radius: 10px; }
+    .shop-card-image { height: clamp(105px, 27vw, 160px); }
+    .shop-card-info { padding: 7px 9px 9px; }
+    .shop-card-brand { font-size: 8px; margin-bottom: 2px; }
+    .shop-card-info h3 { display: block; margin-bottom: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-rating { margin-bottom: 3px; }
+    .sale-badge { top: 7px; left: 7px; min-width: 34px; height: 18px; font-size: 8px; }
+    .product-price { gap: 4px; min-height: 26px; padding-right: 28px; }
+    .current-price { font-size: 12px; }
+    .old-price { font-size: 8.5px; }
+    .cart-button { width: 26px; height: 26px; right: 7px; bottom: 8px; border-radius: 7px; }
+    .cart-button svg { width: 13px; height: 13px; }
+}

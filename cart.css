@@ -823,3 +823,89 @@
     .cart-summary h2 { font-size: 17px; }
     .summary-total span:last-child { font-size: 19px; }
 }
+
+@media (max-width: 768px) {
+    body { padding-bottom: 76px; }
+
+    .cart-layout { width: 94% !important; gap: 16px !important; margin-bottom: 24px !important; }
+
+    .cart-summary {
+        padding: 18px 16px 16px !important;
+        border-radius: 16px !important;
+    }
+    .cart-summary h2 {
+        font-size: 16px !important;
+        margin: 0 0 12px !important;
+        padding-bottom: 10px !important;
+    }
+    .cart-summary .summary-row {
+        padding: 6px 0 !important;
+        font-size: 12.5px !important;
+    }
+    .cart-summary .summary-divider { margin: 10px 0 !important; }
+    .cart-summary .summary-total { font-size: 14px !important; padding-top: 4px !important; }
+    .cart-summary .summary-total span:last-child { font-size: 19px !important; }
+
+    /* Payment: 3 chips, pantay ang lapad, hindi lalagpas */
+    .cart-summary .payment-method-section {
+        margin: 14px 0 0 !important;
+        padding-top: 14px !important;
+    }
+    .cart-summary .payment-method-section > label {
+        font-size: 10.5px !important;
+        margin-bottom: 8px !important;
+    }
+    .cart-summary .payment-method-section > div {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px !important;
+    }
+    .cart-summary .payment-option {
+        min-width: 0;
+        justify-content: center;
+        gap: 6px !important;
+        padding: 10px 4px !important;
+        border-radius: 10px !important;
+        overflow: hidden;
+    }
+    .cart-summary .payment-text {
+        font-size: 11.5px !important;
+        white-space: nowrap;
+    }
+
+    /* "Cash on Delivery" -> "COD" sa mobile */
+    .cart-summary .payment-option:first-child .payment-text {
+        font-size: 0 !important;
+    }
+    .cart-summary .payment-option:first-child .payment-text::after {
+        content: "COD";
+        font-size: 11.5px;
+    }
+
+    .cart-summary .radio-custom { width: 15px !important; height: 15px !important; flex-shrink: 0; }
+    .cart-summary .radio-custom::after { width: 7px !important; height: 7px !important; }
+
+    /* Secure note: may espasyo sa taas */
+    .cart-summary .summary-note {
+        margin-top: 14px !important;
+        font-size: 10.5px !important;
+    }
+
+    /* Checkout button: sticky sa ilalim */
+    #checkoutForm {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 90;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: rgba(243, 239, 255, 0.95);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid rgba(155, 107, 242, 0.3);
+        box-shadow: 0 -6px 20px rgba(90, 80, 130, 0.14);
+    }
+    #checkoutForm .checkout-btn {
+        margin: 0 !important;
+        padding: 13px 16px !important;
+        font-size: 14px !important;
+    }
+}

@@ -1791,3 +1791,586 @@ body.theme-dark .pdf-embed {
     width: 96px;
     height: 96px;
 }
+/* ==================================================
+   PRODUCT DETAIL — TIGHT SPACING (MOBILE)
+================================================== */
+@media (max-width: 768px) {
+    /* Gilid ng page: mas malapad ang content */
+    .breadcrumb,
+    .product-detail,
+    .media-section,
+    .details-tabs,
+    .reviews-display-section,
+    .review-section,
+    .back-links,
+    hr {
+        width: 96%;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        margin-top: 8px;
+        padding: 6px 12px;
+    }
+
+    /* Hero */
+    .product-detail {
+        margin: 8px auto 4px;
+        gap: 8px;
+    }
+
+    .product-hero-bg {
+        padding: 8px;
+        margin-bottom: 0;
+        border-radius: 16px;
+    }
+
+    .product-gallery {
+        gap: 6px;
+    }
+
+    .main-figure {
+        padding: 4px;
+        border-width: 3px;
+    }
+
+    .thumbnail-row {
+        margin-top: 0;
+        gap: 6px;
+    }
+
+    /* Product info: tipid sa pagitan */
+    .product-info h1 {
+        margin-bottom: 2px;
+    }
+
+    .product-info h1 em {
+        margin-top: 3px;
+    }
+
+    .product-rating {
+        margin: 3px 0;
+    }
+
+    .price-block {
+        margin-bottom: 4px;
+        gap: 6px;
+    }
+
+    .desc {
+        margin-bottom: 4px;
+    }
+
+    .product-info hr {
+        margin: 6px 0;
+    }
+
+    .variant-select,
+    .qty-selector,
+    .stock-toggle {
+        margin-bottom: 6px;
+    }
+
+    .variant-select label,
+    .qty-selector label,
+    .stock-toggle span {
+        margin-bottom: 3px;
+    }
+
+    .qty-selector {
+        gap: 3px 10px;
+    }
+
+    .action-buttons {
+        margin: 2px 0 6px;
+        gap: 6px;
+    }
+
+    .quick-specs {
+        margin-top: 6px;
+        padding: 10px 12px;
+    }
+
+    /* Mga section sa ibaba */
+    .media-section,
+    .details-tabs,
+    .review-section {
+        margin: 10px auto;
+        padding: 10px;
+        border-radius: 14px;
+    }
+
+    .media-section h2,
+    .details-tabs h2,
+    .reviews-display-section h2,
+    .review-section h2 {
+        margin-bottom: 6px;
+    }
+
+    .details-tabs h3 {
+        margin: 6px 0 6px;
+    }
+
+    .media-grid {
+        gap: 8px;
+    }
+
+    .media-grid figure {
+        padding: 6px;
+    }
+
+    .media-grid .media-audio {
+        padding: 8px;
+    }
+
+    .media-grid audio {
+        margin: 4px 0;
+    }
+
+    .specs-with-aside {
+        margin-top: 6px;
+        gap: 10px;
+    }
+
+    .pdf-link {
+        margin-top: 8px;
+    }
+
+    /* Reviews */
+    .reviews-display-section {
+        margin: 10px auto;
+    }
+
+    .review-card {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+    }
+
+    .review-header {
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+    }
+
+    .review-card cite {
+        margin-top: 4px;
+    }
+
+    /* Review form */
+    .review-section form {
+        gap: 8px;
+    }
+
+    .review-section label {
+        margin-bottom: 3px;
+    }
+
+    .star-rating-block {
+        margin-bottom: 2px;
+    }
+
+    .star-feedback,
+    .field-error {
+        min-height: 0;
+        margin-top: 2px;
+    }
+
+    .review-section textarea {
+        min-height: 64px;
+    }
+
+    .upload-ui-compact,
+    .photo-upload-row .preview-item {
+        width: 72px;
+        height: 72px;
+    }
+
+    .checkbox-label {
+        padding: 2px 0;
+        gap: 8px;
+    }
+
+    /* Mga divider at footer links */
+    hr {
+        margin: 8px auto;
+    }
+
+    .back-links {
+        margin: 6px auto 16px;
+    }
+}
+/* ==================================================
+   PRODUCT DETAIL — STICKY ADD TO CART (MOBILE)
+================================================== */
+@media (max-width: 768px) {
+    /* Para hindi matakpan ng bar ang dulo ng page */
+    body {
+        padding-bottom: 72px;
+    }
+
+    /* Para hindi ma-trap ang bar sa stacking context ng product-info */
+    .product-hero-bg > .product-info {
+        z-index: auto;
+    }
+
+    /* Ang bar */
+    .action-buttons {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 90;
+        margin: 0;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        background: var(--surface-glass-strong);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--glass-border);
+        box-shadow: 0 -6px 20px rgba(90, 80, 130, 0.14);
+    }
+
+    .action-buttons form {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .btn-cart {
+        width: 100%;
+        padding: 12px;
+        font-size: 13.5px;
+    }
+
+    .btn-cart:hover {
+        padding: 12px;
+    }
+
+    .btn-wishlist {
+        flex-shrink: 0;
+        width: auto;
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+
+    /* Mas maraming kita sa itaas */
+    .main-figure figcaption {
+        display: none;
+    }
+
+    .main-figure {
+        padding: 4px;
+        border-width: 3px;
+    }
+
+    .main-figure img {
+        height: 210px;
+    }
+
+    .thumbnail-row img {
+        width: 48px;
+        height: 48px;
+        padding: 3px;
+        border-width: 2px;
+    }
+
+    .product-info h1 {
+        font-size: 18px;
+    }
+
+    .desc {
+        font-size: 12px;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-figure img {
+        height: 190px;
+    }
+}
+
+/* ==================================================
+   PRODUCT DETAILS / SPECS — SMALLER (MOBILE)
+================================================== */
+@media (max-width: 768px) {
+    .details-tabs {
+        padding: 10px !important;
+        margin: 10px auto !important;
+    }
+
+    .details-tabs h2 {
+        font-size: 16px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .details-tabs h3 {
+        font-size: 13px !important;
+        margin: 4px 0 6px !important;
+        gap: 4px !important;
+    }
+
+    .details-tabs .specs-with-aside {
+        margin-top: 4px !important;
+        gap: 8px !important;
+    }
+
+    .details-tabs .specs-table {
+        border-radius: 12px !important;
+    }
+
+    .details-tabs .specs-table th {
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+    }
+
+    .details-tabs .specs-table td {
+        padding: 6px 10px !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+    }
+
+    .details-tabs .specs-table td:first-child {
+        width: 34% !important;
+    }
+
+    .details-tabs .pdf-link {
+        margin-top: 8px !important;
+        font-size: 11px !important;
+    }
+}
+/* ==================================================
+   REVIEWS — SMALLER TEXT (MOBILE)
+================================================== */
+@media (max-width: 768px) {
+    .reviews-display-section h2 {
+        font-size: 16px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .reviews-display-section .review-card {
+        padding: 8px 10px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .reviews-display-section .review-header {
+        gap: 8px !important;
+        margin-bottom: 4px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .reviews-display-section .review-avatar {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 11px !important;
+    }
+
+    .reviews-display-section .review-meta h4 {
+        font-size: 12px !important;
+        margin: 0 !important;
+        line-height: 1.2;
+    }
+
+    .reviews-display-section .review-stars {
+        font-size: 10px !important;
+        letter-spacing: 1px !important;
+        line-height: 1.2;
+    }
+
+    .reviews-display-section .review-date {
+        font-size: 9.5px !important;
+    }
+
+    .reviews-display-section .review-card q {
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    .reviews-display-section .review-card q::before,
+    .reviews-display-section .review-card q::after {
+        font-size: 16px !important;
+        vertical-align: -4px !important;
+        margin: 0 2px !important;
+    }
+
+    .reviews-display-section .review-card cite {
+        font-size: 8.5px !important;
+        padding: 2px 7px !important;
+        margin-top: 4px !important;
+    }
+}
+
+/* ==================================================
+   PDF DATASHEET RESPONSIVE
+================================================== */
+
+/* Container to maintain A4 Aspect Ratio */
+.pdf-container {
+    width: 100%;
+    max-width: 700px; /* Nililimitahan ang lapad para hindi sobrang laki sa desktop */
+    margin: 20px auto;
+    aspect-ratio: 210 / 297; /* Eksaktong A4 paper ratio */
+    background: #f0f0f0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px rgba(90, 80, 130, 0.10);
+}
+
+.pdf-embed {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+/* Mobile View Adjustments */
+@media (max-width: 768px) {
+    .pdf-container {
+        max-width: 90%;
+        /* Sa mobile, mas maliit na A4 ratio pero kasyang-kasya sa screen */
+        aspect-ratio: 210 / 297; 
+        margin: 15px auto;
+    }
+    
+    /* Fallback message kung ayaw mag-render ng PDF sa mobile */
+    .pdf-container::after {
+        content: "PDF preview might not be supported on this device. Tap the download link above.";
+        display: block;
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 10px;
+    }
+}
+/* ==================================================
+   PDF DATASHEET (Click to View)
+================================================== */
+.pdf-section {
+    margin-top: 40px;
+    width: 100%;
+}
+
+.pdf-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.pdf-header-row h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--holo-violet);
+}
+
+.pdf-badge {
+    background: var(--holo-gradient-soft);
+    color: var(--holo-violet);
+    border: 1px solid rgba(155, 107, 242, 0.3);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Yung Card na pinipindot */
+.pdf-preview-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    background: var(--surface-glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 16px rgba(90, 80, 130, 0.05);
+}
+
+.pdf-preview-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--holo-violet);
+    box-shadow: 0 12px 30px rgba(155, 107, 242, 0.15);
+}
+
+/* Icon sa kaliwa */
+.pdf-icon-box {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--holo-gradient-soft);
+    border-radius: 12px;
+    border: 1px solid rgba(155, 107, 242, 0.2);
+    flex-shrink: 0;
+    color: var(--holo-violet);
+}
+
+.pdf-icon-box svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* Text sa gitna */
+.pdf-text-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.pdf-text-box strong {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.pdf-text-box span {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Arrow sa kanan */
+.pdf-arrow {
+    color: var(--text-dim);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.pdf-preview-card:hover .pdf-arrow {
+    color: var(--holo-violet);
+    transform: translateX(4px);
+}
+
+.pdf-arrow svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+    .pdf-preview-card {
+        padding: 16px;
+        gap: 15px;
+    }
+    .pdf-icon-box {
+        width: 44px;
+        height: 44px;
+    }
+    .pdf-text-box strong {
+        font-size: 14px;
+    }
+    .pdf-text-box span {
+        font-size: 11px;
+    }
+}

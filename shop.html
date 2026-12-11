@@ -9,12 +9,16 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
     <script src="auth.js"></script>
+    <script src="shop-mobile.js"></script>
+    <script src="menu-blur.js"></script>
 </head>
 
 <body id="top">
 
 <!-- ================= MAIN HEADER ================= -->
 <header class="main-header">
+    <button type="button" class="mobile-menu-btn" aria-label="Menu"
+        onclick="document.querySelector('.main-nav').classList.toggle('active')">☰</button>
     <nav class="main-nav">
         <a href="index.html">Home</a>
         <div class="nav-dropdown">
@@ -2631,6 +2635,46 @@
         applyHashFilter();
         applyFilters();
     });
+    /* Shop page mobile: filter drawer + hamburger menu */
+(function () {
+    function makeButton(className, text, label) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = className;
+        btn.textContent = text;
+        btn.setAttribute('aria-label', label);
+        return btn;
+    }
+
+    /* ---------- FILTER DRAWER ---------- */
+    const sidebar = document.querySelector('.shop-sidebar');
+    const toolbar = document.querySelector('.toolbar-left');
+
+    const openBtn = makeButton('filter-open-btn', '☰ Filters', 'Open filters');
+    const closeBtn = makeButton('filter-close-btn', '✕', 'Close filters');
+    const backdrop = document.createElement('div');
+    backdrop.className = 'filter-backdrop';
+
+    toolbar.appendChild(openBtn);
+    sidebar.prepend(closeBtn);
+    document.querySelector('main').appendChild(backdrop);
+
+    const closeFilters = () => document.body.classList.remove('filters-open');
+    openBtn.addEventListener('click', () => document.body.classList.add('filters-open'));
+    closeBtn.addEventListener('click', closeFilters);
+    backdrop.addEventListener('click', closeFilters);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilters(); });
+
+    /* ---------- HAMBURGER ---------- */
+    const header = document.querySelector('.main-header');
+    const nav = document.querySelector('.main-nav');
+
+    if (!header.querySelector('.mobile-menu-btn')) {
+        const menuBtn = makeButton('mobile-menu-btn', '☰', 'Menu');
+        menuBtn.addEventListener('click', () => nav.classList.toggle('active'));
+        header.prepend(menuBtn);
+    }
+})();
 </script>
 
 </body>

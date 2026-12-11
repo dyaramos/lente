@@ -670,3 +670,53 @@ body.theme-dark .filter-right select {
         font-size: 22px;
     }
 }
+
+/* ===== BRAND PAGES MOBILE (paste at the very bottom of brand.css) ===== */
+@media (max-width: 900px) {
+    /* Hero */
+    .brand-hero { width: 92%; margin: 10px auto; padding: 16px 14px; gap: 0; border-radius: 14px; }
+    .brand-hero-image { display: none; }
+    .brand-label { font-size: 8px; margin-bottom: 3px; }
+    .brand-hero h1 { font-size: 24px; margin-bottom: 5px; }
+    .brand-hero p { font-size: 10.5px; line-height: 1.4; }
+
+    /* Breadcrumb */
+    .breadcrumb { width: 92%; margin-top: 8px; padding: 6px 12px; flex-direction: row; font-size: 11px; border-radius: 999px; }
+    .breadcrumb a[href="#top"] { padding: 3px 10px; font-size: 10px; }
+
+    /* Filter bar: buttons in one swipeable row */
+    .filter-bar { width: 92%; margin: 8px auto 12px; padding: 9px 10px; gap: 8px; border-radius: 12px; }
+    .filter-left { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 5px; scrollbar-width: none; }
+    .filter-btn { flex-shrink: 0; padding: 5px 11px; font-size: 10.5px; }
+    .filter-label, .filter-right label { font-size: 10.5px; white-space: nowrap; }
+    .filter-right { width: 100%; }
+    .filter-right select { flex: 1; padding: 6px 10px; font-size: 11px; }
+
+    /* Cards: same size as the home page */
+    .brand-products { width: 92%; margin-bottom: 24px; }
+    .product-count { font-size: 11px; margin-bottom: 8px; }
+    .canon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .canon-card { border-radius: 10px; }
+    .canon-card-image { height: clamp(105px, 27vw, 160px); }
+    .canon-card-info { padding: 7px 9px 9px; }
+    .canon-type { font-size: 8px; margin-bottom: 2px; }
+    .canon-card-info h3 { display: block; margin-bottom: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-rating { margin-bottom: 3px; }
+    .sale-badge { top: 7px; left: 7px; min-width: 34px; height: 18px; font-size: 8px; }
+    .product-price { gap: 4px; min-height: 26px; padding-right: 28px; }
+    .current-price { font-size: 12px; }
+    .old-price { font-size: 8.5px; }
+    .cart-button { width: 26px; height: 26px; right: 7px; bottom: 8px; border-radius: 7px; }
+    .cart-button svg { width: 13px; height: 13px; }
+
+    /* About brand */
+    .about-brand { width: 92%; margin: 24px auto; padding: 20px 14px; border-radius: 14px; }
+    .about-brand-label { font-size: 8px; margin-bottom: 4px; }
+    .about-brand h2 { font-size: 18px; margin-bottom: 8px; }
+    .about-brand p { font-size: 11px; line-height: 1.5; margin-bottom: 10px; }
+    .brand-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
+    .brand-stat { padding: 8px 4px; border-radius: 8px; }
+    .brand-stat strong { font-size: 15px; margin-bottom: 2px; }
+    .brand-stat span { font-size: 7.5px; }
+    .back-links { margin: 10px auto 24px; }
+}

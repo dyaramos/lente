@@ -16,6 +16,9 @@
 
     <!-- HEADER (same as profile) -->
     <header class="main-header">
+        <button type="button" class="mobile-menu-btn" aria-label="Menu"
+            onclick="document.querySelector('.main-nav').classList.toggle('active')">☰</button>
+
         <nav class="main-nav">
             <a href="/">Home</a>
             <div class="nav-dropdown">
@@ -33,15 +36,15 @@
             <div class="nav-dropdown">
                 <a href="/#brand">Brands ▾</a>
                 <div class="dropdown-menu">
-                    <a href="/canon">Canon</a>
-                    <a href="/sony">Sony</a>
-                    <a href="/nikon">Nikon</a>
-                    <a href="/fujifilm">Fujifilm</a>
-                    <a href="/kodak">Kodak</a>
-                    <a href="/gopro">GoPro</a>
-                    <a href="/dji">DJI</a>
-                    <a href="/samsung">Samsung</a>
-                </div>
+    <a href="canon.html">Canon</a>
+    <a href="sony.html">Sony</a>
+    <a href="nikon.html">Nikon</a>
+    <a href="fujifilm.html">Fujifilm</a>
+    <a href="kodak.html">Kodak</a>
+    <a href="gopro.html">GoPro</a>
+    <a href="dji.html">DJI</a>
+    <a href="samsung.html">Samsung</a>
+</div>
             </div>
             <a href="/#collections">Best Sellers</a>
             <a href="/#about">About</a>
@@ -63,7 +66,7 @@
 
             <a href="/cart" class="cart-btn">
                 <i data-lucide="shopping-cart"></i>
-                <span>3 Items</span>
+                <span>Cart</span>
             </a>
         </div>
     </header>
@@ -105,136 +108,142 @@
                 </div>
 
 
-                <!-- SIGN IN PANE -->
-                <div class="auth-pane active" id="pane-login">
+                <!-- ⬇️ BAGONG WRAPPER: pareho ang taas ng Sign In at Sign Up -->
+                <div class="auth-panes">
 
-                    <span class="login-label">WELCOME BACK</span>
+                    <!-- SIGN IN PANE -->
+                    <div class="auth-pane active" id="pane-login">
 
-                    <h1>
-                        Hello!
-                        <br>
-                        Welcome Back
-                    </h1>
+                        <span class="login-label">WELCOME BACK</span>
 
-                    <p class="login-subtitle">
-                        Sign in to continue shopping with Lente.
-                    </p>
+                        <h1>
+                            Hello!
+                            <br>
+                            Welcome Back
+                        </h1>
 
-                    <!-- BAGONG FORM PARA KAY FLASK -->
-                    <form method="POST" action="/login">
+                        <p class="login-subtitle">
+                            Sign in to continue shopping with Lente.
+                        </p>
 
-                        <label for="email">Email</label>
+                        <!-- BAGONG FORM PARA KAY FLASK -->
+                        <form method="POST" action="/login">
 
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter your email"
-                            required
-                        >
+                            <label for="email">Email</label>
 
-                        <label for="password">Password</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                required
+                            >
 
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter your password"
-                            minlength="8"
-                            required
-                        >
+                            <label for="password">Password</label>
 
-                        <a href="#" class="forgot-password">
-                            Forgot Password?
-                        </a>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                minlength="8"
+                                required
+                            >
 
-                        <button type="submit" class="signin-button">
-                            Sign In
-                        </button>
+                            <a href="#" class="forgot-password">
+                                Forgot Password?
+                            </a>
 
-                    </form>
+                            <button type="submit" class="signin-button">
+                                Sign In
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- SIGN UP PANE -->
+                    <div class="auth-pane" id="pane-signup">
+
+                        <span class="login-label">CREATE ACCOUNT</span>
+
+                        <h1>
+                            Join Lente
+                            <br>
+                            Start Creating
+                        </h1>
+
+                        <p class="login-subtitle">
+                            Create your account to save wishlists, track orders, and check out faster.
+                        </p>
+
+                        <!-- BAGONG FORM PARA KAY FLASK -->
+                        <form class="signup-form" method="POST" action="/signup">
+
+                            <label for="signupName">Full Name</label>
+
+                            <input
+                                type="text"
+                                id="signupName"
+                                name="name"
+                                placeholder="Enter your full name"
+                                required
+                            >
+
+                            <label for="signupEmail">Email</label>
+
+                            <input
+                                type="email"
+                                id="signupEmail"
+                                name="email"
+                                placeholder="Enter your email"
+                                required
+                            >
+
+                            <label for="signupPassword">Password</label>
+
+                            <input
+                                type="password"
+                                id="signupPassword"
+                                name="password"
+                                placeholder="At least 8 characters"
+                                minlength="8"
+                                required
+                            >
+
+                            <label for="signupConfirm">Confirm Password</label>
+
+                            <input
+                                type="password"
+                                id="signupConfirm"
+                                name="confirm"
+                                placeholder="Re-enter your password"
+                                minlength="8"
+                                required
+                            >
+
+                            <label class="terms-check">
+                                <input type="checkbox" id="signupTerms" required>
+                                <span class="terms-box"></span>
+                                <span>
+                                    I agree to Lente's
+                                    <a href="/terms" target="_blank">Terms &amp; Conditions</a>
+                                    and
+                                    <a href="/privacy" target="_blank">Privacy Policy</a>.
+                                </span>
+                            </label>
+
+                            <button type="submit" class="signin-button">
+                                Create Account
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </div>
-
-
-                <!-- SIGN UP PANE -->
-                <div class="auth-pane" id="pane-signup">
-
-                    <span class="login-label">CREATE ACCOUNT</span>
-
-                    <h1>
-                        Join Lente
-                        <br>
-                        Start Creating
-                    </h1>
-
-                    <p class="login-subtitle">
-                        Create your account to save wishlists, track orders, and check out faster.
-                    </p>
-
-                    <!-- BAGONG FORM PARA KAY FLASK -->
-                    <form class="signup-form" method="POST" action="/signup">
-
-                        <label for="signupName">Full Name</label>
-
-                        <input
-                            type="text"
-                            id="signupName"
-                            name="name"
-                            placeholder="Enter your full name"
-                            required
-                        >
-
-                        <label for="signupEmail">Email</label>
-
-                        <input
-                            type="email"
-                            id="signupEmail"
-                            name="email"
-                            placeholder="Enter your email"
-                            required
-                        >
-
-                        <label for="signupPassword">Password</label>
-
-                        <input
-                            type="password"
-                            id="signupPassword"
-                            name="password"
-                            placeholder="At least 8 characters"
-                            minlength="8"
-                            required
-                        >
-
-                        <label for="signupConfirm">Confirm Password</label>
-
-                        <input
-                            type="password"
-                            id="signupConfirm"
-                            name="confirm"
-                            placeholder="Re-enter your password"
-                            minlength="8"
-                            required
-                        >
-
-                        <label class="terms-check">
-                            <input type="checkbox" id="signupTerms" required>
-                            <span class="terms-box"></span>
-                            <span>
-                                I agree to Lente's
-                                <a href="/terms" target="_blank">Terms &amp; Conditions</a>
-                                and
-                                <a href="/privacy" target="_blank">Privacy Policy</a>.
-                            </span>
-                        </label>
-
-                        <button type="submit" class="signin-button">
-                            Create Account
-                        </button>
-
-                    </form>
-
-                </div>
+                <!-- ⬆️ dulo ng .auth-panes -->
 
 
                 <select class="language-select">

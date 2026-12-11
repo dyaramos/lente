@@ -16,6 +16,8 @@
 
 <!-- ================= MAIN HEADER ================= -->
 <header class="main-header">
+    <button type="button" class="mobile-menu-btn" aria-label="Menu"
+        onclick="document.querySelector('.main-nav').classList.toggle('active')">☰</button>
     <nav class="main-nav">
         <a href="index.html">Home</a>
         <div class="nav-dropdown">
@@ -59,7 +61,7 @@
         <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile"><i data-lucide="user-round"></i></a>
         <a href="/cart" class="cart-btn">
             <i data-lucide="shopping-cart"></i>
-            <span id="headerCartCount">{{ cart_items|length }} Items</span>
+            <span id="headerCartCount">Cart</span>
         </a>
     </div>
 </header>
@@ -86,7 +88,7 @@
 <!-- ================= CART HEADER ================= -->
 <section class="cart-header-section">
     <h1>Shopping Cart</h1>
-    <p>You have <strong id="cartItemCount">{{ cart_items|length }} items</strong> in your cart</p>
+    <p>You have <strong id="cartItemCount">Cart</strong> in your cart</p>
 </section>
 
 <!-- ================= CART LAYOUT ================= -->

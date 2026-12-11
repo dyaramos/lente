@@ -957,6 +957,246 @@ if (urlParams.get('error') === 'missing_address') {
         body.theme-dark .tracking-map {
             background: #1a1632;
         }
+        /* ==================================================
+   MOBILE COMPACT FIXES
+================================================== */
+@media (max-width: 900px) {
+    /* Fix: mas mataas ang specificity ng original rule, kaya ganito rin dapat */
+    .profile-tabs .sidebar-logout {
+        margin-top: 0;
+        border-top: none;
+        padding-top: 0;
+        display: flex;
+    }
+
+    .profile-tabs {
+        justify-content: space-between;
+        gap: 2px;
+        padding: 6px;
+        border-radius: 16px;
+    }
+
+    .profile-tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 0;
+    }
+
+    .profile-tabs .sidebar-logout .profile-tab-btn {
+        padding: 10px 14px;
+    }
+}
+
+@media (max-width: 700px) {
+    .profile-hero {
+        width: 94%;
+        margin: 14px auto 16px;
+        padding: 22px 16px 20px;
+        gap: 14px;
+        border-radius: 20px;
+    }
+
+    .profile-avatar-lg {
+        width: 72px;
+        height: 72px;
+        font-size: 28px;
+    }
+
+    .profile-avatar-lg::after {
+        inset: -4px;
+    }
+
+    .profile-hero-info .profile-label {
+        margin-bottom: 4px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .profile-hero-info h1 {
+        font-size: 22px;
+        margin-bottom: 4px;
+    }
+
+    .profile-hero-info p {
+        font-size: 12.5px;
+        word-break: break-word;
+    }
+
+    .profile-hero-stats {
+        gap: 22px;
+        margin-top: 12px;
+    }
+
+    .profile-hero-stat strong {
+        font-size: 17px;
+    }
+
+    .profile-hero-stat span {
+        font-size: 9px;
+    }
+
+    .profile-layout {
+        width: 94%;
+        gap: 14px;
+        margin-bottom: 30px;
+    }
+
+    .profile-panel {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .profile-panel h2 {
+        font-size: 19px;
+    }
+
+    .profile-panel .panel-desc {
+        margin-bottom: 18px;
+        font-size: 12.5px;
+    }
+
+    .profile-form {
+        gap: 14px;
+    }
+
+    .profile-form input,
+    .profile-form select,
+    .profile-form textarea {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .profile-save-btn {
+        width: 100%;
+        justify-self: stretch;
+    }
+
+    .setting-row {
+        padding: 12px 0;
+    }
+
+    .setting-row .action-btn,
+    .setting-row .danger-btn,
+    .setting-row .logout-btn-full {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .theme-toggle {
+        width: 100%;
+    }
+
+    .theme-toggle-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .tracking-modal {
+        padding: 22px 16px 18px;
+    }
+}
+/* ==================================================
+   TRACKING MODAL — MOBILE COMPACT
+================================================== */
+@media (max-width: 700px) {
+    .tracking-overlay {
+        padding: 12px;
+        align-items: center;
+    }
+
+    .tracking-modal {
+        padding: 20px 16px 16px;
+        border-radius: 18px;
+        max-height: 92vh;
+    }
+
+    .tracking-close {
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+
+    .tracking-modal h2 {
+        font-size: 17px;
+        padding-right: 40px; /* para hindi mag-overlap sa close button */
+    }
+
+    .tracking-order-id {
+        font-size: 11px;
+        margin-bottom: 12px;
+    }
+
+    /* Ibalik sa 2 columns (2x2) imbes na 1 column */
+    .tracking-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+
+    .tracking-summary-item span:first-child {
+        font-size: 9px;
+        letter-spacing: 0.6px;
+    }
+
+    .tracking-summary-item span:last-child {
+        font-size: 12px;
+        line-height: 1.25;
+        word-break: break-word;
+    }
+
+    .tracking-map-wrap {
+        margin-bottom: 14px;
+        border-radius: 12px;
+    }
+
+    .tracking-map-header {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .tracking-map {
+        height: 140px;
+    }
+
+    .tracking-map-link {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    /* Timeline */
+    .tracking-timeline {
+        padding-left: 22px;
+    }
+
+    .track-step {
+        padding: 0 0 14px 12px;
+    }
+
+    .track-dot {
+        left: -22px;
+        width: 18px;
+        height: 18px;
+    }
+
+    .track-content h4 {
+        font-size: 12.5px;
+    }
+
+    .track-content p {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tracking-map {
+        height: 130px;
+    }
+}
     </style>
 </head>
 
@@ -964,6 +1204,8 @@ if (urlParams.get('error') === 'missing_address') {
 
 <!-- ================= MAIN HEADER ================= -->
 <header class="main-header">
+    <button type="button" class="mobile-menu-btn" aria-label="Menu"
+        onclick="document.querySelector('.main-nav').classList.toggle('active')">☰</button>
     <nav class="main-nav">
         <a href="/">Home</a>
         <div class="nav-dropdown">
@@ -981,15 +1223,15 @@ if (urlParams.get('error') === 'missing_address') {
         <div class="nav-dropdown">
             <a href="/#brand">Brands ▾</a>
             <div class="dropdown-menu">
-                <a href="/canon">Canon</a>
-                <a href="/sony">Sony</a>
-                <a href="/nikon">Nikon</a>
-                <a href="/fujifilm">Fujifilm</a>
-                <a href="/kodak">Kodak</a>
-                <a href="/gopro">GoPro</a>
-                <a href="/dji">DJI</a>
-                <a href="/samsung">Samsung</a>
-            </div>
+    <a href="canon.html">Canon</a>
+    <a href="sony.html">Sony</a>
+    <a href="nikon.html">Nikon</a>
+    <a href="fujifilm.html">Fujifilm</a>
+    <a href="kodak.html">Kodak</a>
+    <a href="gopro.html">GoPro</a>
+    <a href="dji.html">DJI</a>
+    <a href="samsung.html">Samsung</a>
+</div>
         </div>
         <a href="/#collections">Best Sellers</a>
         <a href="/#about">About</a>
@@ -1009,7 +1251,7 @@ if (urlParams.get('error') === 'missing_address') {
         </a>
         <a href="/cart" class="cart-btn">
             <i data-lucide="shopping-cart"></i>
-            <span>3 Items</span>
+            <span>Cart</span>
         </a>
     </div>
 </header>
