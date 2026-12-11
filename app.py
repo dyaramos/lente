@@ -34,7 +34,7 @@ def init_db():
         );
     """)
     
-    # 3. Cart Items Table (May quantity na)
+    # 3. Cart Items Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS cart_items (
             id INTEGER PRIMARY KEY, user_email TEXT, product_id TEXT, 
@@ -42,16 +42,16 @@ def init_db():
         );
     """)
     
-    # 4. Reviews Table
+    # 4. Reviews Table (DINAGDAGAN NG IMAGE COLUMN)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY, product_id TEXT, user_name TEXT, 
-            rating INTEGER, comment TEXT, date_posted TEXT
+            rating INTEGER, comment TEXT, date_posted TEXT, image TEXT
         );
     """)
     con.commit()
     
-    # 5. Insert Default Reviews (Kung wala pa)
+    # 5. Insert Default Reviews
     cur.execute("SELECT COUNT(*) FROM reviews")
     if cur.fetchone()[0] == 0:
         default_reviews = [
@@ -68,7 +68,7 @@ def init_db():
 init_db()
 
 # ==========================================
-# LAZY HACK: DYNAMIC PROFILE ICON (FIXED)
+# LAZY HACK: DYNAMIC PROFILE ICON
 # ==========================================
 @app.after_request
 def inject_auth_script(response):
@@ -76,7 +76,6 @@ def inject_auth_script(response):
         user_name = session.get('user_name', '')
         target_url = "/profile" if user_name else "/login"
         
-        # Ginamit natin ang replace() para hindi mag-clash sa Jinja/Python f-strings
         script_template = """
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -143,20 +142,38 @@ def product_detail():
 def submit_review():
     if 'user_email' not in session:
         return redirect(url_for('login_page'))
+        
     product_id = request.form.get("product_id")
     rating = request.form.get("rating")
     comment = request.form.get("comment")
     user_name = session.get('user_name')
     date_posted = datetime.now().strftime("%b %d, %Y")
     
+    # --- LOGIC PARA SA PHOTO UPLOAD ---
+    image_filename = None
+    file = request.files.get("review_photo")
+    
+    if file and file.filename != '':
+        ext = file.filename.rsplit('.', 1)[-1].lower()
+        # Gumawa ng unique filename
+        image_filename = f"review_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}"
+        
+        # Siguraduhing may folder (gagawa ito kung wala pa)
+        os.makedirs('review_uploads', exist_ok=True)
+        file.save(os.path.join('review_uploads', image_filename))
+        
     if product_id and rating and comment:
         con = sqlite3.connect("lente.db")
         cur = con.cursor()
-        cur.execute("INSERT INTO reviews (product_id, user_name, rating, comment, date_posted) VALUES (?, ?, ?, ?, ?)", 
-                    (product_id, user_name, rating, comment, date_posted))
+        cur.execute("""
+            INSERT INTO reviews (product_id, user_name, rating, comment, date_posted, image) 
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (product_id, user_name, rating, comment, date_posted, image_filename))
         con.commit()
         con.close()
+        
     return redirect(url_for('product_detail', item=product_id))
+
 
 @app.route("/cart")
 def cart():
@@ -179,10 +196,10 @@ def add_to_cart():
     product_name = request.form.get("product_name")
     price = int(request.form.get("price", 0))
     image = request.form.get("image")
-    quantity = int(request.form.get("quantity", 1)) # Kunin ang quantity
+    quantity = int(request.form.get("quantity", 1))
     
     if product_id and product_name:
-        total_price = price * quantity # I-multiply sa quantity
+        total_price = price * quantity
         
         con = sqlite3.connect("lente.db")
         cur = con.cursor()

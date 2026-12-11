@@ -159,8 +159,6 @@
                 <input type="hidden" name="product_name" id="cartProductName" value="">
                 <input type="hidden" name="price" id="cartPrice" value="0">
                 <input type="hidden" name="image" id="cartImage" value="">
-                
-                <!-- DINAGDAG: Hidden input para sa quantity -->
                 <input type="hidden" name="quantity" id="cartQuantity" value="1">
                 
                 <button type="submit" class="btn-cart" style="width: 100%;">
@@ -249,10 +247,9 @@ Loading...
 
 <hr id="bottom">
 
-<!-- ================= CUSTOMER REVIEWS (Dynamic + Fallback + Session Photos) ================= -->
+<!-- ================= CUSTOMER REVIEWS (Galing sa DB) ================= -->
 <section class="reviews-display-section">
     <h2>Customer Reviews</h2>
-    <div id="sessionReviews"></div>
 
     {% if reviews %}
         {% for review in reviews %}
@@ -271,6 +268,15 @@ Loading...
             <blockquote>
                 <q>{{ review['comment'] }}</q>
                 <cite>— Verified Buyer</cite>
+                
+                {# DITO LALABAS YUNG PICTURE #}
+                {% if review['image'] %}
+                <div class="media-preview" style="margin-top:14px;">
+                    <div class="preview-item">
+                        <img src="review_uploads/{{ review['image'] }}" alt="Review Photo">
+                    </div>
+                </div>
+                {% endif %}
             </blockquote>
         </article>
         {% endfor %}
@@ -328,7 +334,8 @@ Loading...
 {% if has_ordered %}
 <section class="review-section">
     <h2>Write a Review</h2>
-    <form id="reviewForm" method="POST" action="/submit_review">
+    <!-- MAHALAGA: May enctype na para sa photo upload -->
+    <form id="reviewForm" method="POST" action="/submit_review" enctype="multipart/form-data">
         <input type="hidden" name="product_id" value="{{ item_id }}">
 
         <div class="star-rating-block">
@@ -364,7 +371,7 @@ Loading...
                         <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                     <span class="upload-title">Upload</span>
-                    <input type="file" id="reviewPhoto" name="review_photo" accept="image/png,image/jpeg,image/webp" multiple onchange="handleReviewPhotos(event)">
+                    <input type="file" id="reviewPhoto" name="review_photo" accept="image/png,image/jpeg,image/webp" onchange="handleReviewPhotos(event)">
                 </label>
                 <div class="media-preview" id="reviewPhotoPreview"></div>
             </div>
@@ -514,8 +521,6 @@ Loading...
         currentUnitPrice = product.price;
         multiplication(); 
 
-        renderSessionReviews(itemId || 'canon-eos-r50');
-
         if (window.lucide) lucide.createIcons();
     });
 
@@ -549,40 +554,32 @@ Loading...
         });
     });
 
+    // Pinaikling function para sa isang image lang
     function handleReviewPhotos(event) {
-        const files = Array.from(event.target.files);
+        const file = event.target.files[0];
         const errorEl = document.getElementById('photoError');
         if (errorEl) errorEl.textContent = '';
+        
+        if (!file) return;
 
-        const MAX = 3;
         const MAX_SIZE = 2 * 1024 * 1024;
 
-        for (const file of files) {
-            if (pendingPhotos.length >= MAX) {
-                if (errorEl) errorEl.textContent = `You can upload up to ${MAX} photos only.`;
-                break;
-            }
-            if (!file.type.startsWith('image/')) {
-                if (errorEl) errorEl.textContent = 'Only image files are allowed.';
-                continue;
-            }
-            if (file.size > MAX_SIZE) {
-                if (errorEl) errorEl.textContent = `"${file.name}" is over 2MB.`;
-                continue;
-            }
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                pendingPhotos.push({
-                    dataUrl: e.target.result,
-                    name: file.name,
-                    size: file.size
-                });
-                renderPhotoPreviews();
-            };
-            reader.readAsDataURL(file);
+        if (!file.type.startsWith('image/')) {
+            if (errorEl) errorEl.textContent = 'Only image files are allowed.';
+            return;
         }
-        event.target.value = '';
+        if (file.size > MAX_SIZE) {
+            if (errorEl) errorEl.textContent = `"${file.name}" is over 2MB.`;
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            // I-overwrite yung pendingPhotos para isa lang
+            pendingPhotos = [{ dataUrl: e.target.result, name: file.name }];
+            renderPhotoPreviews();
+        };
+        reader.readAsDataURL(file);
     }
 
     function renderPhotoPreviews() {
@@ -600,69 +597,6 @@ Loading...
         pendingPhotos.splice(index, 1);
         renderPhotoPreviews();
     }
-
-    function getSessionKey(productId) {
-        return 'lente_reviews_' + productId;
-    }
-
-    function saveSessionReview(productId, review) {
-        const key = getSessionKey(productId);
-        const existing = JSON.parse(sessionStorage.getItem(key) || '[]');
-        existing.unshift(review);
-        sessionStorage.setItem(key, JSON.stringify(existing));
-    }
-
-    function renderSessionReviews(productId) {
-        const container = document.getElementById('sessionReviews');
-        if (!container) return;
-        const key = getSessionKey(productId);
-        const sessionReviews = JSON.parse(sessionStorage.getItem(key) || '[]');
-        container.innerHTML = '';
-        sessionReviews.forEach(r => {
-            const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-            const photosHtml = (r.photos && r.photos.length)
-                ? `<div class="media-preview" style="margin-top:14px;">
-                     ${r.photos.map(src => `<div class="preview-item"><img src="${src}" alt="Review photo"></div>`).join('')}
-                   </div>`
-                : '';
-            container.innerHTML += `
-                <article class="review-card">
-                    <header class="review-header">
-                        <div class="review-avatar">${(r.name || 'U')[0].toUpperCase()}</div>
-                        <div class="review-meta">
-                            <h4>${r.name || 'You'}</h4>
-                            <div class="review-stars">${stars}</div>
-                        </div>
-                        <span class="review-date">${r.date}</span>
-                    </header>
-                    <blockquote>
-                        <q>${r.comment}</q>
-                        <cite>— Verified Buyer</cite>
-                        ${photosHtml}
-                    </blockquote>
-                </article>
-            `;
-        });
-    }
-
-    document.addEventListener('submit', function(e) {
-        if (e.target && e.target.id === 'reviewForm') {
-            const params = new URLSearchParams(window.location.search);
-            const productId = params.get('item') || 'canon-eos-r50';
-            const ratingInput = document.querySelector('input[name="rating"]:checked');
-            const comment = document.getElementById('reviewText').value.trim();
-
-            if (ratingInput && comment) {
-                saveSessionReview(productId, {
-                    name: 'You',
-                    rating: parseInt(ratingInput.value, 10),
-                    comment: comment,
-                    date: new Date().toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' }),
-                    photos: pendingPhotos.map(p => p.dataUrl)
-                });
-            }
-        }
-    });
 
     const searchOverlay = document.getElementById('searchOverlay');
     function openSearch() {
