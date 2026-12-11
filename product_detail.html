@@ -152,11 +152,14 @@
         </div>
 
         <div class="action-buttons">
-            <form method="POST" action="/add_to_cart" style="flex: 1; display: flex;">
+            <form id="addToCartForm" method="POST" action="/add_to_cart" style="flex: 1; display: flex;">
                 <input type="hidden" name="product_id" id="cartProductId" value="">
                 <input type="hidden" name="product_name" id="cartProductName" value="">
                 <input type="hidden" name="price" id="cartPrice" value="0">
                 <input type="hidden" name="image" id="cartImage" value="">
+                
+                <!-- DINAGDAG: Hidden input para sa quantity -->
+                <input type="hidden" name="quantity" id="cartQuantity" value="1">
                 
                 <button type="submit" class="btn-cart" style="width: 100%;">
                     <img src="images/logotext1.png" alt="" class="btn-logo"> Add to Cart
@@ -230,8 +233,6 @@ Loading...
 <!-- ================= CUSTOMER REVIEWS (Dynamic + Fallback + Session Photos) ================= -->
 <section class="reviews-display-section">
     <h2>Customer Reviews</h2>
-
-    {# --- Container for JS-injected session reviews --- #}
     <div id="sessionReviews"></div>
 
     {% if reviews %}
@@ -255,7 +256,6 @@ Loading...
         </article>
         {% endfor %}
     {% else %}
-        {# ---------- DEFAULT / FALLBACK REVIEWS (no DB needed) ---------- #}
         <article class="review-card">
             <header class="review-header">
                 <div class="review-avatar">M</div>
@@ -305,14 +305,13 @@ Loading...
 
 <hr>
 
-<!-- ================= REVIEW FORM (Lalabas lang kung may order) ================= -->
+<!-- ================= REVIEW FORM ================= -->
 {% if has_ordered %}
 <section class="review-section">
     <h2>Write a Review</h2>
     <form id="reviewForm" method="POST" action="/submit_review">
         <input type="hidden" name="product_id" value="{{ item_id }}">
 
-        <!-- 5-STAR RATING -->
         <div class="star-rating-block">
             <label class="star-rating-label">Your Rating:</label>
             <div class="star-rating" id="starRating">
@@ -330,37 +329,29 @@ Loading...
             <small id="starFeedback" class="star-feedback"></small>
         </div>
 
-        <!-- COMMENT -->
         <div>
             <label for="reviewText">Your Review:</label>
             <textarea id="reviewText" name="comment" rows="5" placeholder="Share your experience with this product..." required></textarea>
             <small id="reviewTextError" class="field-error"></small>
         </div>
 
-        <!-- PHOTO UPLOAD (compact) -->
         <div>
             <label>Add Photos <span style="color: var(--text-dim); font-weight: 500;">(optional, up to 3)</span></label>
-
             <div class="photo-upload-row">
                 <label class="upload-ui upload-ui-compact" for="reviewPhoto">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                         <polyline points="17 8 12 3 7 8"/>
                         <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                     <span class="upload-title">Upload</span>
-                    <input type="file" id="reviewPhoto" name="review_photo"
-                           accept="image/png,image/jpeg,image/webp" multiple
-                           onchange="handleReviewPhotos(event)">
+                    <input type="file" id="reviewPhoto" name="review_photo" accept="image/png,image/jpeg,image/webp" multiple onchange="handleReviewPhotos(event)">
                 </label>
-
                 <div class="media-preview" id="reviewPhotoPreview"></div>
             </div>
             <small id="photoError" class="field-error"></small>
         </div>
 
-        <!-- VERIFIED / REVIEW GUIDELINES CHECKBOX -->
         <label class="checkbox-label">
             <input type="checkbox" id="agreeGuidelines" name="agree_guidelines" required>
             <span class="checkbox-box"></span>
@@ -371,7 +362,6 @@ Loading...
     </form>
 </section>
 {% else %}
-<!-- KUNG WALANG ORDER, ITO YUNG LALABAS -->
 <section class="review-section" style="text-align: center; padding: 40px;">
     <h2>Want to leave a review?</h2>
     <p style="color: var(--text-muted); margin-bottom: 20px;">
@@ -418,9 +408,10 @@ Loading...
 </div>
 
 <!-- ================= SCRIPTS ================= -->
+{% raw %}
 <script>
     let currentUnitPrice = 0;
-    let pendingPhotos = []; // { dataUrl, name, size }
+    let pendingPhotos = [];
 
     document.addEventListener('DOMContentLoaded', () => {
         if (typeof PRODUCTS === 'undefined') {
@@ -437,20 +428,16 @@ Loading...
             product = PRODUCTS[itemId];
         }
 
-        // 1. Palitan ang Title, Presyo, at Description
         document.getElementById('mainTitle').innerHTML = `${product.name}<em>${product.category || 'Camera'}</em>`;
         document.getElementById('mainPrice').innerText = `₱${product.price.toLocaleString('en-PH')}`;
         document.getElementById('mainDesc').innerText = product.desc;
         document.title = `${product.name} — Lente`;
 
-        // 2. Palitan ang Breadcrumbs
         document.getElementById('breadcrumbBrand').innerText = product.brand;
         document.getElementById('breadcrumbName').innerText = product.name;
 
-        // 3. Rating
         document.getElementById('mainRating').innerHTML = `<span class="star">★</span> ${product.rating || '0'} (${product.reviews || '0'} Reviews)`;
 
-        // 4. Old Price & Discount
         const oldPriceEl = document.getElementById('oldPrice');
         const discountBadge = document.getElementById('discountBadge');
         if (product.oldPrice) {
@@ -466,7 +453,6 @@ Loading...
             discountBadge.style.display = 'none';
         }
 
-        // 5. Image at Thumbnails
         const imgSrc = product.image || 'images/products/canon-eos-r50.png';
         document.getElementById('mainProductImage').src = imgSrc;
         document.getElementById('mainCaption').innerText = `${product.name} — High-quality camera for creators.`;
@@ -475,7 +461,6 @@ Loading...
             thumb.src = imgSrc;
         });
 
-        // 6. Specs Table at Quick Specs
         const specsTableBody = document.getElementById('specsTableBody');
         const quickSpecsContent = document.getElementById('quickSpecsContent');
         
@@ -495,7 +480,6 @@ Loading...
             specsTableBody.innerHTML = `<tr><td colspan="2">Specifications not available.</td></tr>`;
         }
 
-        // 7. Setup Add to Cart Hidden Inputs
         const cartProductId = document.getElementById('cartProductId');
         const cartProductName = document.getElementById('cartProductName');
         const cartPrice = document.getElementById('cartPrice');
@@ -511,10 +495,15 @@ Loading...
         currentUnitPrice = product.price;
         multiplication(); 
 
-        // 8. Show any session-stored reviews for this product
         renderSessionReviews(itemId || 'canon-eos-r50');
 
         if (window.lucide) lucide.createIcons();
+    });
+
+    // Kopyahin yung qtyInput papunta sa hidden input ng form
+    document.getElementById('addToCartForm').addEventListener('submit', function() {
+        const qty = document.getElementById('qtyInput').value || 1;
+        document.getElementById('cartQuantity').value = qty;
     });
 
     function multiplication() {
@@ -528,7 +517,6 @@ Loading...
         el.hidden = !el.hidden;
     }
 
-    // Star Rating Feedback (UI lang)
     const starInputs = document.querySelectorAll('#starRating input');
     const starFeedback = document.getElementById('starFeedback');
     const ratingLabels = { '5': 'Excellent', '4': 'Very Good', '3': 'Good', '2': 'Fair', '1': 'Poor' };
@@ -542,14 +530,13 @@ Loading...
         });
     });
 
-    // ---------- PHOTO UPLOAD (client-side only, up to 3 photos) ----------
     function handleReviewPhotos(event) {
         const files = Array.from(event.target.files);
         const errorEl = document.getElementById('photoError');
         if (errorEl) errorEl.textContent = '';
 
         const MAX = 3;
-        const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+        const MAX_SIZE = 2 * 1024 * 1024;
 
         for (const file of files) {
             if (pendingPhotos.length >= MAX) {
@@ -576,15 +563,12 @@ Loading...
             };
             reader.readAsDataURL(file);
         }
-
-        // Reset input so the same file can be re-picked if removed
         event.target.value = '';
     }
 
     function renderPhotoPreviews() {
         const container = document.getElementById('reviewPhotoPreview');
         if (!container) return;
-
         container.innerHTML = pendingPhotos.map((p, i) => `
             <div class="preview-item">
                 <img src="${p.dataUrl}" alt="${p.name}">
@@ -598,7 +582,6 @@ Loading...
         renderPhotoPreviews();
     }
 
-    // ---------- SESSION REVIEWS (no DB) ----------
     function getSessionKey(productId) {
         return 'lente_reviews_' + productId;
     }
@@ -613,21 +596,16 @@ Loading...
     function renderSessionReviews(productId) {
         const container = document.getElementById('sessionReviews');
         if (!container) return;
-
         const key = getSessionKey(productId);
         const sessionReviews = JSON.parse(sessionStorage.getItem(key) || '[]');
-
         container.innerHTML = '';
         sessionReviews.forEach(r => {
             const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
             const photosHtml = (r.photos && r.photos.length)
                 ? `<div class="media-preview" style="margin-top:14px;">
-                     ${r.photos.map(src =>
-                         `<div class="preview-item"><img src="${src}" alt="Review photo"></div>`
-                     ).join('')}
+                     ${r.photos.map(src => `<div class="preview-item"><img src="${src}" alt="Review photo"></div>`).join('')}
                    </div>`
                 : '';
-
             container.innerHTML += `
                 <article class="review-card">
                     <header class="review-header">
@@ -648,13 +626,10 @@ Loading...
         });
     }
 
-    // Intercept the review form submit so photos + comment are captured
-    // client-side BEFORE sending to Flask. Photos never leave the browser.
     document.addEventListener('submit', function(e) {
         if (e.target && e.target.id === 'reviewForm') {
             const params = new URLSearchParams(window.location.search);
             const productId = params.get('item') || 'canon-eos-r50';
-
             const ratingInput = document.querySelector('input[name="rating"]:checked');
             const comment = document.getElementById('reviewText').value.trim();
 
@@ -667,11 +642,9 @@ Loading...
                     photos: pendingPhotos.map(p => p.dataUrl)
                 });
             }
-            // Let Flask handle the real DB submit (comment + rating only)
         }
     });
 
-    // ---------- SEARCH OVERLAY ----------
     const searchOverlay = document.getElementById('searchOverlay');
     function openSearch() {
         searchOverlay.classList.add('active');
@@ -682,6 +655,7 @@ Loading...
         document.getElementById('searchInput').value = '';
     }
 </script>
+{% endraw %}
 
 </body>
 </html>

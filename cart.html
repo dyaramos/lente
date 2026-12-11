@@ -72,7 +72,7 @@
 
 <main>
 
-<!-- ================= ERROR BANNER (Kung Kulang ang Address) ================= -->
+<!-- ================= ERROR BANNER ================= -->
 {% if error %}
 <div style="width: 90%; max-width: 1200px; margin: 20px auto; padding: 16px 20px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);">
     <div style="display: flex; align-items: center; gap: 12px; color: #dc2626; font-weight: 600; font-size: 13.5px;">
@@ -96,7 +96,6 @@
     <div class="cart-items">
         
         {% if cart_items %}
-            <!-- DYNAMIC ITEMS GALLING SA DATABASE -->
             {% for item in cart_items %}
             <article class="cart-item" data-price="{{ item['price'] }}" data-id="{{ item['id'] }}">
                 
@@ -107,7 +106,8 @@
                 <div class="cart-item-info">
                     <a href="/product_detail?item={{ item['product_id'] }}" class="cart-item-title">{{ item['product_name'] }}</a>
                     <p class="cart-item-desc">Camera / Accessory</p>
-                    <p class="cart-item-price">₱{{ "{:,.0f}".format(item['price']) }}</p>
+                    <!-- Ipakita ang Quantity x Price -->
+                    <p class="cart-item-price">₱{{ "{:,.0f}".format(item['price'] / item['quantity']) }} x {{ item['quantity'] }}</p>
                 </div>
 
                 <div class="cart-item-total" style="text-align: right;">
@@ -121,7 +121,6 @@
             {% endfor %}
 
         {% else %}
-            <!-- KAPAG WALANG LAMAN ANG CART -->
             <div style="text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #f3efff 0%, #e8e0ff 100%); border-radius: 16px; border: 1px solid rgba(155, 107, 242, 0.25);">
                 <i data-lucide="shopping-cart" style="width: 48px; height: 48px; color: #9b6bf2; margin-bottom: 15px;"></i>
                 <h3 style="color: #1a0033; margin-bottom: 10px;">Your cart is empty!</h3>
@@ -168,9 +167,34 @@
             <span>₱<span id="total">{{ "{:,.0f}".format(cart_items|sum(attribute='price') * 1.12) }}</span></span>
         </div>
 
-        <!-- CHECKOUT FORM -->
+        <!-- PAYMENT METHOD SELECTOR -->
         {% if cart_items %}
-        <form method="POST" action="/checkout">
+        <div class="payment-method-section" style="margin-top: 24px; margin-bottom: 8px;">
+            <label style="font-size: 11px; font-weight: 800; color: #2f2a4a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: block;">Payment Method</label>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="cod" form="checkoutForm" checked>
+                    <span class="radio-custom"></span>
+                    <span class="payment-text">Cash on Delivery</span>
+                </label>
+                
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="gcash" form="checkoutForm">
+                    <span class="radio-custom"></span>
+                    <span class="payment-text">GCash</span>
+                </label>
+                
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="maya" form="checkoutForm">
+                    <span class="radio-custom"></span>
+                    <span class="payment-text">Maya</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- CHECKOUT FORM -->
+        <form method="POST" action="/checkout" id="checkoutForm">
             <button type="submit" class="checkout-btn" id="checkoutBtn">
                 <i data-lucide="credit-card"></i>
                 Proceed to Checkout
@@ -236,10 +260,8 @@
 </div>
 
 <!-- ================= SCRIPTS ================= -->
+{% raw %}
 <script>
-    // Wala nang kinakailangang JS logic para sa total computation
-    // kasi ginawa na 'yon ni Jinja sa HTML sa taas.
-
     const searchOverlay = document.getElementById('searchOverlay');
     const searchInput = document.getElementById('searchInput');
     const searchBody = document.getElementById('searchBody');
@@ -266,6 +288,7 @@
         lucide.createIcons();
     });
 </script>
+{% endraw %}
 
 </body>
 </html>

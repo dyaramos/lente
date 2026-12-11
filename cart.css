@@ -651,7 +651,88 @@
     filter: none;
     box-shadow: none;
 }
+/* ==================================================
+   PAYMENT METHOD RADIO BUTTONS
+================================================== */
+.payment-method-section {
+    padding-top: 16px;
+    border-top: 1px solid rgba(155, 107, 242, 0.20);
+}
 
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.60);
+    border: 1px solid rgba(155, 107, 242, 0.25);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.payment-option:hover {
+    background: rgba(255, 255, 255, 0.90);
+    border-color: rgba(155, 107, 242, 0.55);
+}
+
+/* Hide default radio */
+.payment-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+/* Custom radio circle */
+.radio-custom {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(155, 107, 242, 0.45);
+    background: #ffffff;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+/* Inner dot */
+.radio-custom::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--holo-violet);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Checked state */
+.payment-option input[type="radio"]:checked + .radio-custom {
+    border-color: var(--holo-violet);
+}
+
+.payment-option input[type="radio"]:checked + .radio-custom::after {
+    transform: scale(1);
+}
+
+/* Highlight whole box when selected */
+.payment-option:has(input[type="radio"]:checked) {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: var(--holo-violet);
+    box-shadow: 0 0 0 2px rgba(155, 107, 242, 0.15);
+}
+
+.payment-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a1533;
+}
 /* ==================================================
    RESPONSIVE — UPDATE FOR CHECKBOX
 ================================================== */
