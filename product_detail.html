@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="search.css"> 
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="theme.js"></script>
-    <script src="auth.js"></script>
     <script src="product-data.js"></script>
 </head>
 
@@ -17,37 +16,37 @@
 <!-- ================= MAIN HEADER ================= -->
 <header class="main-header">
     <nav class="main-nav">
-        <a href="index.html">Home</a>
+        <a href="/">Home</a>
         <div class="nav-dropdown">
-            <a href="shop.html">Shop ▾</a>
+            <a href="/shop">Shop ▾</a>
             <div class="dropdown-menu">
-                <a href="shop.html">All Products</a>
-                <a href="shop.html#dslr">DSLR</a>
-                <a href="shop.html#mirrorless">Mirrorless</a>
-                <a href="shop.html#digicam">Digicam</a>
-                <a href="shop.html#film">Film</a>
-                <a href="shop.html#action">Action Camera</a>
-                <a href="shop.html#accessories">Accessories</a>
+                <a href="/shop">All Products</a>
+                <a href="/shop#dslr">DSLR</a>
+                <a href="/shop#mirrorless">Mirrorless</a>
+                <a href="/shop#digicam">Digicam</a>
+                <a href="/shop#film">Film</a>
+                <a href="/shop#action">Action Camera</a>
+                <a href="/shop#accessories">Accessories</a>
             </div>
         </div>
         <div class="nav-dropdown">
-            <a href="index.html#brand">Brands ▾</a>
+            <a href="/#brand">Brands ▾</a>
             <div class="dropdown-menu">
-                <a href="canon.html">Canon</a>
-                <a href="sony.html">Sony</a>
-                <a href="nikon.html">Nikon</a>
-                <a href="fujifilm.html">Fujifilm</a>
-                <a href="kodak.html">Kodak</a>
-                <a href="gopro.html">GoPro</a>
-                <a href="dji.html">DJI</a>
-                <a href="samsung.html">Samsung</a>
+                <a href="/canon">Canon</a>
+                <a href="/sony">Sony</a>
+                <a href="/nikon">Nikon</a>
+                <a href="/fujifilm">Fujifilm</a>
+                <a href="/kodak">Kodak</a>
+                <a href="/gopro">GoPro</a>
+                <a href="/dji">DJI</a>
+                <a href="/samsung">Samsung</a>
             </div>
         </div>
-        <a href="index.html#collections">Best Sellers</a>
-        <a href="index.html#about">About</a>
+        <a href="/#collections">Best Sellers</a>
+        <a href="/#about">About</a>
     </nav>
 
-    <a href="index.html" class="logo">
+    <a href="/" class="logo">
         <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
         <img src="images/logotext2.png" alt="Lente" class="logo-img logo-light">
     </a>
@@ -56,7 +55,7 @@
         <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Search">
             <i data-lucide="search"></i>
         </button>
-        <a href="login.html" id="profileNavIcon" class="icon-btn" aria-label="Profile"><i data-lucide="user-round"></i></a>
+        <a href="/login" id="profileNavIcon" class="icon-btn" aria-label="Profile"><i data-lucide="user-round"></i></a>
         <a href="/cart" class="cart-btn">
             <i data-lucide="shopping-cart"></i>
             <span>Cart</span>
@@ -77,7 +76,7 @@
 
 <!-- ================= BREADCRUMB ================= -->
 <nav class="breadcrumb">
-    <span><a href="index.html">Home</a> / <a href="#" id="breadcrumbBrand">Brand</a> / <span class="current" id="breadcrumbName">Product Details</span></span>
+    <span><a href="/">Home</a> / <a href="#" id="breadcrumbBrand">Brand</a> / <span class="current" id="breadcrumbName">Product Details</span></span>
     <a href="#bottom">Jump to reviews ↓</a>
 </nav>
 
@@ -153,7 +152,6 @@
         </div>
 
         <div class="action-buttons">
-            <!-- BAGONG FORM PARA SA ADD TO CART -->
             <form method="POST" action="/add_to_cart" style="flex: 1; display: flex;">
                 <input type="hidden" name="product_id" id="cartProductId" value="">
                 <input type="hidden" name="product_name" id="cartProductName" value="">
@@ -229,6 +227,164 @@ Loading...
 
 <hr id="bottom">
 
+<!-- ================= CUSTOMER REVIEWS (Dynamic + Fallback + Session Photos) ================= -->
+<section class="reviews-display-section">
+    <h2>Customer Reviews</h2>
+
+    {# --- Container for JS-injected session reviews --- #}
+    <div id="sessionReviews"></div>
+
+    {% if reviews %}
+        {% for review in reviews %}
+        <article class="review-card">
+            <header class="review-header">
+                <div class="review-avatar">{{ review['user_name'][0] | upper }}</div>
+                <div class="review-meta">
+                    <h4>{{ review['user_name'] }}</h4>
+                    <div class="review-stars">
+                        {% for i in range(review['rating']|int) %}★{% endfor %}
+                        {% for i in range(5 - review['rating']|int) %}☆{% endfor %}
+                    </div>
+                </div>
+                <span class="review-date">{{ review['date_posted'] }}</span>
+            </header>
+            <blockquote>
+                <q>{{ review['comment'] }}</q>
+                <cite>— Verified Buyer</cite>
+            </blockquote>
+        </article>
+        {% endfor %}
+    {% else %}
+        {# ---------- DEFAULT / FALLBACK REVIEWS (no DB needed) ---------- #}
+        <article class="review-card">
+            <header class="review-header">
+                <div class="review-avatar">M</div>
+                <div class="review-meta">
+                    <h4>Maria Santos</h4>
+                    <div class="review-stars">★★★★★</div>
+                </div>
+                <span class="review-date">Oct 12, 2026</span>
+            </header>
+            <blockquote>
+                <q>Excellent quality! Worth every peso. The autofocus is snappy and the build feels premium.</q>
+                <cite>— Verified Buyer</cite>
+            </blockquote>
+        </article>
+
+        <article class="review-card">
+            <header class="review-header">
+                <div class="review-avatar">A</div>
+                <div class="review-meta">
+                    <h4>Alex Reyes</h4>
+                    <div class="review-stars">★★★★☆</div>
+                </div>
+                <span class="review-date">Oct 08, 2026</span>
+            </header>
+            <blockquote>
+                <q>Lightweight and easy to carry around. Great value for money, highly recommended.</q>
+                <cite>— Verified Buyer</cite>
+            </blockquote>
+        </article>
+
+        <article class="review-card">
+            <header class="review-header">
+                <div class="review-avatar">J</div>
+                <div class="review-meta">
+                    <h4>John Doe</h4>
+                    <div class="review-stars">★★★★★</div>
+                </div>
+                <span class="review-date">Sept 29, 2026</span>
+            </header>
+            <blockquote>
+                <q>The best camera I have used so far. Image quality is stunning, even in low light.</q>
+                <cite>— Verified Buyer</cite>
+            </blockquote>
+        </article>
+    {% endif %}
+</section>
+
+<hr>
+
+<!-- ================= REVIEW FORM (Lalabas lang kung may order) ================= -->
+{% if has_ordered %}
+<section class="review-section">
+    <h2>Write a Review</h2>
+    <form id="reviewForm" method="POST" action="/submit_review">
+        <input type="hidden" name="product_id" value="{{ item_id }}">
+
+        <!-- 5-STAR RATING -->
+        <div class="star-rating-block">
+            <label class="star-rating-label">Your Rating:</label>
+            <div class="star-rating" id="starRating">
+                <input type="radio" id="star5" name="rating" value="5" required>
+                <label for="star5" title="5 stars">★</label>
+                <input type="radio" id="star4" name="rating" value="4">
+                <label for="star4" title="4 stars">★</label>
+                <input type="radio" id="star3" name="rating" value="3">
+                <label for="star3" title="3 stars">★</label>
+                <input type="radio" id="star2" name="rating" value="2">
+                <label for="star2" title="2 stars">★</label>
+                <input type="radio" id="star1" name="rating" value="1">
+                <label for="star1" title="1 star">★</label>
+            </div>
+            <small id="starFeedback" class="star-feedback"></small>
+        </div>
+
+        <!-- COMMENT -->
+        <div>
+            <label for="reviewText">Your Review:</label>
+            <textarea id="reviewText" name="comment" rows="5" placeholder="Share your experience with this product..." required></textarea>
+            <small id="reviewTextError" class="field-error"></small>
+        </div>
+
+        <!-- PHOTO UPLOAD (compact) -->
+        <div>
+            <label>Add Photos <span style="color: var(--text-dim); font-weight: 500;">(optional, up to 3)</span></label>
+
+            <div class="photo-upload-row">
+                <label class="upload-ui upload-ui-compact" for="reviewPhoto">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span class="upload-title">Upload</span>
+                    <input type="file" id="reviewPhoto" name="review_photo"
+                           accept="image/png,image/jpeg,image/webp" multiple
+                           onchange="handleReviewPhotos(event)">
+                </label>
+
+                <div class="media-preview" id="reviewPhotoPreview"></div>
+            </div>
+            <small id="photoError" class="field-error"></small>
+        </div>
+
+        <!-- VERIFIED / REVIEW GUIDELINES CHECKBOX -->
+        <label class="checkbox-label">
+            <input type="checkbox" id="agreeGuidelines" name="agree_guidelines" required>
+            <span class="checkbox-box"></span>
+            <span class="checkbox-text">This review is based on my own experience with the product.</span>
+        </label>
+
+        <button type="submit">Submit Review</button>
+    </form>
+</section>
+{% else %}
+<!-- KUNG WALANG ORDER, ITO YUNG LALABAS -->
+<section class="review-section" style="text-align: center; padding: 40px;">
+    <h2>Want to leave a review?</h2>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">
+        You can only write a review for products you have purchased. 
+        {% if not session.get('user_email') %}
+            Please <a href="/login" style="color: var(--holo-violet); font-weight: bold;">log in</a> to continue.
+        {% else %}
+            Looks like you haven't ordered this item yet!
+        {% endif %}
+    </p>
+</section>
+{% endif %}
+
 <p class="back-links"><a href="#top">Back to Top ↑</a> | <a href="#bottom">Jump to Bottom ↓</a></p>
 
 </main>
@@ -243,8 +399,8 @@ Loading...
         <p>© 2026 Lente. All Rights Reserved.</p>
         <div class="footer-bottom-links">
             <a href="#top">Back to Top ↑</a>
-            <a href="privacy.html">Privacy</a>
-            <a href="terms.html">Terms</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
         </div>
     </div>
 </footer>
@@ -264,6 +420,7 @@ Loading...
 <!-- ================= SCRIPTS ================= -->
 <script>
     let currentUnitPrice = 0;
+    let pendingPhotos = []; // { dataUrl, name, size }
 
     document.addEventListener('DOMContentLoaded', () => {
         if (typeof PRODUCTS === 'undefined') {
@@ -338,7 +495,7 @@ Loading...
             specsTableBody.innerHTML = `<tr><td colspan="2">Specifications not available.</td></tr>`;
         }
 
-        // 7. I-setup ang Hidden Inputs para sa Add to Cart
+        // 7. Setup Add to Cart Hidden Inputs
         const cartProductId = document.getElementById('cartProductId');
         const cartProductName = document.getElementById('cartProductName');
         const cartPrice = document.getElementById('cartPrice');
@@ -354,6 +511,9 @@ Loading...
         currentUnitPrice = product.price;
         multiplication(); 
 
+        // 8. Show any session-stored reviews for this product
+        renderSessionReviews(itemId || 'canon-eos-r50');
+
         if (window.lucide) lucide.createIcons();
     });
 
@@ -368,6 +528,150 @@ Loading...
         el.hidden = !el.hidden;
     }
 
+    // Star Rating Feedback (UI lang)
+    const starInputs = document.querySelectorAll('#starRating input');
+    const starFeedback = document.getElementById('starFeedback');
+    const ratingLabels = { '5': 'Excellent', '4': 'Very Good', '3': 'Good', '2': 'Fair', '1': 'Poor' };
+
+    starInputs.forEach(input => {
+        input.addEventListener('change', () => {
+            if(starFeedback) {
+                starFeedback.textContent = ratingLabels[input.value] || '';
+                starFeedback.style.color = '';
+            }
+        });
+    });
+
+    // ---------- PHOTO UPLOAD (client-side only, up to 3 photos) ----------
+    function handleReviewPhotos(event) {
+        const files = Array.from(event.target.files);
+        const errorEl = document.getElementById('photoError');
+        if (errorEl) errorEl.textContent = '';
+
+        const MAX = 3;
+        const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+
+        for (const file of files) {
+            if (pendingPhotos.length >= MAX) {
+                if (errorEl) errorEl.textContent = `You can upload up to ${MAX} photos only.`;
+                break;
+            }
+            if (!file.type.startsWith('image/')) {
+                if (errorEl) errorEl.textContent = 'Only image files are allowed.';
+                continue;
+            }
+            if (file.size > MAX_SIZE) {
+                if (errorEl) errorEl.textContent = `"${file.name}" is over 2MB.`;
+                continue;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingPhotos.push({
+                    dataUrl: e.target.result,
+                    name: file.name,
+                    size: file.size
+                });
+                renderPhotoPreviews();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Reset input so the same file can be re-picked if removed
+        event.target.value = '';
+    }
+
+    function renderPhotoPreviews() {
+        const container = document.getElementById('reviewPhotoPreview');
+        if (!container) return;
+
+        container.innerHTML = pendingPhotos.map((p, i) => `
+            <div class="preview-item">
+                <img src="${p.dataUrl}" alt="${p.name}">
+                <button type="button" class="preview-remove" onclick="removeReviewPhoto(${i})" title="Remove">✕</button>
+            </div>
+        `).join('');
+    }
+
+    function removeReviewPhoto(index) {
+        pendingPhotos.splice(index, 1);
+        renderPhotoPreviews();
+    }
+
+    // ---------- SESSION REVIEWS (no DB) ----------
+    function getSessionKey(productId) {
+        return 'lente_reviews_' + productId;
+    }
+
+    function saveSessionReview(productId, review) {
+        const key = getSessionKey(productId);
+        const existing = JSON.parse(sessionStorage.getItem(key) || '[]');
+        existing.unshift(review);
+        sessionStorage.setItem(key, JSON.stringify(existing));
+    }
+
+    function renderSessionReviews(productId) {
+        const container = document.getElementById('sessionReviews');
+        if (!container) return;
+
+        const key = getSessionKey(productId);
+        const sessionReviews = JSON.parse(sessionStorage.getItem(key) || '[]');
+
+        container.innerHTML = '';
+        sessionReviews.forEach(r => {
+            const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+            const photosHtml = (r.photos && r.photos.length)
+                ? `<div class="media-preview" style="margin-top:14px;">
+                     ${r.photos.map(src =>
+                         `<div class="preview-item"><img src="${src}" alt="Review photo"></div>`
+                     ).join('')}
+                   </div>`
+                : '';
+
+            container.innerHTML += `
+                <article class="review-card">
+                    <header class="review-header">
+                        <div class="review-avatar">${(r.name || 'U')[0].toUpperCase()}</div>
+                        <div class="review-meta">
+                            <h4>${r.name || 'You'}</h4>
+                            <div class="review-stars">${stars}</div>
+                        </div>
+                        <span class="review-date">${r.date}</span>
+                    </header>
+                    <blockquote>
+                        <q>${r.comment}</q>
+                        <cite>— Verified Buyer</cite>
+                        ${photosHtml}
+                    </blockquote>
+                </article>
+            `;
+        });
+    }
+
+    // Intercept the review form submit so photos + comment are captured
+    // client-side BEFORE sending to Flask. Photos never leave the browser.
+    document.addEventListener('submit', function(e) {
+        if (e.target && e.target.id === 'reviewForm') {
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get('item') || 'canon-eos-r50';
+
+            const ratingInput = document.querySelector('input[name="rating"]:checked');
+            const comment = document.getElementById('reviewText').value.trim();
+
+            if (ratingInput && comment) {
+                saveSessionReview(productId, {
+                    name: 'You',
+                    rating: parseInt(ratingInput.value, 10),
+                    comment: comment,
+                    date: new Date().toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' }),
+                    photos: pendingPhotos.map(p => p.dataUrl)
+                });
+            }
+            // Let Flask handle the real DB submit (comment + rating only)
+        }
+    });
+
+    // ---------- SEARCH OVERLAY ----------
     const searchOverlay = document.getElementById('searchOverlay');
     function openSearch() {
         searchOverlay.classList.add('active');

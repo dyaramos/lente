@@ -100,12 +100,12 @@
             {% for item in cart_items %}
             <article class="cart-item" data-price="{{ item['price'] }}" data-id="{{ item['id'] }}">
                 
-                <a href="product_detail.html?item={{ item['product_id'] }}" class="cart-item-image" style="grid-column: 1 / span 2;">
+                <a href="/product_detail?item={{ item['product_id'] }}" class="cart-item-image" style="grid-column: 1 / span 2;">
                     <img src="{{ item['image'] }}" alt="{{ item['product_name'] }}">
                 </a>
 
                 <div class="cart-item-info">
-                    <a href="product_detail.html?item={{ item['product_id'] }}" class="cart-item-title">{{ item['product_name'] }}</a>
+                    <a href="/product_detail?item={{ item['product_id'] }}" class="cart-item-title">{{ item['product_name'] }}</a>
                     <p class="cart-item-desc">Camera / Accessory</p>
                     <p class="cart-item-price">₱{{ "{:,.0f}".format(item['price']) }}</p>
                 </div>

@@ -425,8 +425,22 @@
         }
 
         lucide.createIcons();
-    </script>
 
+        /* ==================================================
+           LOGIN ERROR POPUP (Galing sa Flask Flash)
+        ================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        alert("{{ message }}");
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        });
+        
+    </script>
+    
 </body>
 
 </html>
