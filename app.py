@@ -9,7 +9,15 @@ app = Flask(__name__, template_folder='.', static_folder='.', static_url_path=''
 app.secret_key = 'lente_secret_key_123'
 
 # ==========================================
-# ALL PRODUCT IDS (kasama lahat ng nasa product-data.js)
+# SESSION SECURITY FIX (Para hindi malogout sa mobile)
+# ==========================================
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['PERMANENT_SESSION_LIFETIME'] = 3600
+
+# ==========================================
+# ALL PRODUCT IDS
 # ==========================================
 ALL_PRODUCT_IDS = [
     'canon-eos-r50', 'canon-eos-r10', 'canon-eos-r8', 'canon-eos-r6-ii', 'canon-eos-r5', 
@@ -43,7 +51,6 @@ ALL_PRODUCT_IDS = [
 DEFAULT_STOCK = 10
 
 def seed_stocks(con):
-    """Siguraduhing may stock row ang LAHAT ng products (hindi nag-o-overwrite ng existing stock)."""
     cur = con.cursor()
     for pid in ALL_PRODUCT_IDS:
         cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, ?)", (pid, DEFAULT_STOCK))
@@ -107,19 +114,20 @@ def init_db():
         cur.executemany("INSERT INTO reviews (product_id, user_name, rating, comment, date_posted) VALUES (?, ?, ?, ?, ?)", default_reviews)
         con.commit()
 
-    # I-seed ang stock ng lahat ng products pagka-start ng app
     seed_stocks(con)
-        
     con.close()
 
 init_db()
 
 # ==========================================
-# LAZY HACK: DYNAMIC PROFILE ICON
+# LAZY HACK: DYNAMIC PROFILE ICON (SAFE)
 # ==========================================
 @app.after_request
 def inject_auth_script(response):
-    if response.content_type and 'text/html' in response.content_type and response.status_code == 200:
+    if response.status_code != 200:
+        return response
+        
+    if response.content_type and 'text/html' in response.content_type:
         user_name = session.get('user_name', '')
         target_url = "/profile" if user_name else "/login"
         
@@ -229,8 +237,12 @@ def cart():
     cur = con.cursor()
     cur.execute("SELECT * FROM cart_items WHERE user_email=?", (session['user_email'],))
     cart_items = cur.fetchall()
+    
+    cur.execute("SELECT * FROM orders WHERE user_email=? ORDER BY id DESC", (session['user_email'],))
+    user_orders = cur.fetchall()
+    
     con.close()
-    return render_template("cart.html", cart_items=cart_items)
+    return render_template("cart.html", cart_items=cart_items, user_orders=user_orders)
 
 @app.route("/add_to_cart", methods=["POST"])
 def add_to_cart():
@@ -279,6 +291,7 @@ def login_submit():
     user = cur.fetchone()
     con.close()
     if user:
+        session.permanent = True
         session['user_email'] = email 
         session['user_name'] = user[1]
         return redirect(url_for('profile'))
@@ -295,6 +308,7 @@ def signup_submit():
     cur.execute("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", (name, email, password))
     con.commit()
     con.close()
+    session.permanent = True
     session['user_email'] = email
     session['user_name'] = name
     return redirect(url_for('home'))
@@ -306,13 +320,20 @@ def profile():
     con = sqlite3.connect("lente.db")
     con.row_factory = sqlite3.Row
     cur = con.cursor()
+    
     cur.execute("SELECT * FROM users WHERE email=?", (session['user_email'],))
     user = cur.fetchone()
+    
+    cur.execute("SELECT * FROM orders WHERE user_email=? ORDER BY id DESC", (session['user_email'],))
+    user_orders = cur.fetchall()
+    
     con.close()
+    
     if not user:
         session.clear() 
         return redirect(url_for('login_page'))
-    return render_template("profile.html", user=user)
+        
+    return render_template("profile.html", user=user, user_orders=user_orders)
 
 @app.route("/update_profile", methods=["POST"])
 def update_profile():
@@ -365,7 +386,7 @@ def checkout():
         return redirect(url_for('login_page'))
     if not user['house'] or not user['city']:
         con.close()
-        return render_template("cart.html", cart_items=cart_items, error="Please complete your shipping address in your Account before checking out.")
+        return render_template("cart.html", cart_items=cart_items, user_orders=[], error="Please complete your shipping address in your Account before checking out.")
         
     item_names = ", ".join([item['product_name'] for item in cart_items])
     total_price = sum([item['price'] for item in cart_items])
@@ -398,10 +419,52 @@ def logout():
     session.clear() 
     return redirect(url_for('home'))
 
+# ==========================================
+# ADMIN: UPDATE ROUTES (SESSION TAB FIX)
+# ==========================================
+@app.route("/admin/update_stock", methods=["POST"])
+def update_stock():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+    
+    product_id = request.form.get("product_id")
+    new_stock = request.form.get("stock")
+    
+    if product_id and new_stock is not None:
+        try:
+            con = sqlite3.connect("lente.db")
+            cur = con.cursor()
+            cur.execute("UPDATE product_stocks SET stock = ? WHERE product_id = ?", (new_stock, product_id))
+            con.commit()
+            con.close()
+        except Exception as e:
+            print(f"Error updating stock: {e}")
+        
+    session['admin_tab'] = 'inventory'
+    return redirect(url_for('admin'))
 
+@app.route("/admin/update_order_status", methods=["POST"])
+def update_order_status():
+    if 'user_email' not in session:
+        return redirect(url_for('login_page'))
+        
+    order_id = request.form.get("order_id")
+    new_status = request.form.get("status")
+    
+    if order_id and new_status:
+        try:
+            con = sqlite3.connect("lente.db")
+            cur = con.cursor()
+            cur.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, order_id))
+            con.commit()
+            con.close()
+        except Exception as e:
+            print(f"Error updating order: {e}")
+        
+    session['admin_tab'] = 'orders'
+    return redirect(url_for('admin'))
 
 def load_product_names():
-    """Kinukuha ang pangalan ng lahat ng products mula sa product-data.js (id -> name)."""
     names = {}
     try:
         with open("product-data.js", encoding="utf-8") as f:
@@ -414,7 +477,7 @@ def load_product_names():
     return names
 
 # ==========================================
-# ADMIN DASHBOARD (NEW LAYOUT & ANALYTICS)
+# ADMIN DASHBOARD
 # ==========================================
 @app.route("/admin")
 def admin():
@@ -422,39 +485,37 @@ def admin():
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     
-    # --- DATA FETCHING ---
     cur.execute("SELECT * FROM users")
     users = cur.fetchall()
     
     cur.execute("SELECT * FROM orders ORDER BY id DESC")
     orders = cur.fetchall()
     
-    # Fetch all products and their current stock
     cur.execute("""
-        SELECT p.product_id, p.stock, o.item_name, o.item_price
+        SELECT p.product_id, p.stock
         FROM product_stocks p
-        LEFT JOIN (SELECT item_name, MAX(item_price) as item_price FROM orders GROUP BY item_name) o 
-        ON p.product_id = o.item_name
         ORDER BY p.stock ASC
     """)
     raw_stocks = cur.fetchall()
     
-    # Kunin yung exact product names mula sa product-data.js (Simpleng manual mapping para sa Top 5)
     product_names = load_product_names()
     
     total_revenue = sum([o['item_price'] for o in orders]) if orders else 0
     total_orders = len(orders)
     total_users = len(users)
     
-    # I-group ang orders per product para sa Chart
     product_sales = {}
     for o in orders:
         product_sales[o['item_name']] = product_sales.get(o['item_name'], 0) + o['item_price']
     
-    # Kunin ang top 5 best sellers
     top_products = sorted(product_sales.items(), key=lambda x: x[1], reverse=True)[:5]
     chart_labels = [p[0] for p in top_products]
     chart_data = [p[1] for p in top_products]
+    
+    # Kunin kung anong tab ang babalikan
+    saved_tab = session.get('admin_tab', '')
+    if saved_tab:
+        session.pop('admin_tab', None) # Clear pagkatapos basahin
     
     con.close()
     
@@ -504,349 +565,92 @@ def admin():
                 overflow: hidden;
             }
 
-            /* ============ SIDEBAR ============ */
-            .sidebar {
-                width: 248px;
-                flex-shrink: 0;
-                display: flex;
-                flex-direction: column;
-                padding: 22px 14px;
-                background: var(--sidebar);
-                color: #ffffff;
-            }
+            .sidebar { width: 248px; flex-shrink: 0; display: flex; flex-direction: column; padding: 22px 14px; background: var(--sidebar); color: #ffffff; }
+            .brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 22px; }
+            .brand-mark { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, #7c5cff, #22c7e0); color: #ffffff; font-size: 16px; font-weight: 800; }
+            .brand-text strong { display: block; font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+            .brand-text span { font-size: 11px; color: var(--sidebar-text); }
+            .nav-label { padding: 14px 12px 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5f5b80; }
+            .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 2px; border-radius: 10px; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+            .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+            .nav-item.active { background: linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(34, 199, 224, 0.14)); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 
-            .brand {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 4px 10px 22px;
-            }
+            .main-content { flex: 1; min-width: 0; padding: 32px 40px 40px; overflow-y: auto; }
+            .page-header { margin-bottom: 26px; }
+            .page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); }
+            .page-subtitle { margin-top: 2px; font-size: 13.5px; color: var(--text-muted); }
+            .tab-pane { animation: tabIn 0.25s ease; }
+            @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-            .brand-mark {
-                width: 34px;
-                height: 34px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 10px;
-                background: linear-gradient(135deg, #7c5cff, #22c7e0);
-                color: #ffffff;
-                font-size: 16px;
-                font-weight: 800;
-            }
-
-            .brand-text strong {
-                display: block;
-                font-size: 15px;
-                font-weight: 800;
-                letter-spacing: 0.3px;
-            }
-
-            .brand-text span {
-                font-size: 11px;
-                color: var(--sidebar-text);
-            }
-
-            .nav-label {
-                padding: 14px 12px 8px;
-                font-size: 10.5px;
-                font-weight: 700;
-                letter-spacing: 1.2px;
-                text-transform: uppercase;
-                color: #5f5b80;
-            }
-
-            .nav-item {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 10px 12px;
-                margin-bottom: 2px;
-                border-radius: 10px;
-                color: var(--sidebar-text);
-                font-size: 13.5px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: background 0.2s ease, color 0.2s ease;
-            }
-
-            .nav-item svg {
-                width: 18px;
-                height: 18px;
-                flex-shrink: 0;
-                stroke: currentColor;
-                fill: none;
-                stroke-width: 1.8;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-            }
-
-            .nav-item:hover {
-                background: rgba(255, 255, 255, 0.06);
-                color: #ffffff;
-            }
-
-            .nav-item.active {
-                background: linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(34, 199, 224, 0.14));
-                color: #ffffff;
-                box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-            }
-
-            /* ============ MAIN ============ */
-            .main-content {
-                flex: 1;
-                min-width: 0;
-                padding: 32px 40px 40px;
-                overflow-y: auto;
-            }
-
-            .page-header {
-                margin-bottom: 26px;
-            }
-
-            .page-title {
-                font-size: 26px;
-                font-weight: 800;
-                letter-spacing: -0.5px;
-                color: var(--text);
-            }
-
-            .page-subtitle {
-                margin-top: 2px;
-                font-size: 13.5px;
-                color: var(--text-muted);
-            }
-
-            .tab-pane {
-                animation: tabIn 0.25s ease;
-            }
-
-            @keyframes tabIn {
-                from { opacity: 0; transform: translateY(6px); }
-                to   { opacity: 1; transform: translateY(0); }
-            }
-
-            /* ============ STAT CARDS ============ */
-            .stats-grid {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 18px;
-                margin-bottom: 22px;
-            }
-
-            .stat-card {
-                display: flex;
-                align-items: center;
-                gap: 16px;
-                padding: 22px;
-                background: var(--surface);
-                border: 1px solid var(--border);
-                border-radius: 16px;
-                box-shadow: var(--shadow);
-            }
-
-            .stat-icon {
-                width: 46px;
-                height: 46px;
-                flex-shrink: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 12px;
-                background: var(--accent-soft);
-                color: var(--accent);
-            }
-
+            .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+            .stat-card { display: flex; align-items: center; gap: 16px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+            .stat-icon { width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
             .stat-icon.green { background: var(--success-soft); color: var(--success); }
             .stat-icon.blue  { background: var(--info-soft); color: var(--info); }
+            .stat-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .stat-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
+            .stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; color: var(--text); line-height: 1.15; }
 
-            .stat-icon svg {
-                width: 22px;
-                height: 22px;
-                stroke: currentColor;
-                fill: none;
-                stroke-width: 1.8;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-            }
+            .chart-container { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 30px; }
+            .chart-header { font-size: 15px; font-weight: 700; color: var(--text); }
+            .chart-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px; }
+            .chart-box { position: relative; height: 300px; }
 
-            .stat-title {
-                font-size: 12px;
-                font-weight: 600;
-                color: var(--text-muted);
-                margin-bottom: 2px;
-            }
+            .table-container { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow-x: auto; margin-bottom: 30px; }
+            .table-container.active { display: block; animation: tabIn 0.25s ease; }
 
-            .stat-value {
-                font-size: 26px;
-                font-weight: 800;
-                letter-spacing: -0.6px;
-                color: var(--text);
-                line-height: 1.15;
-            }
-
-            /* ============ CHART ============ */
-            .chart-container {
-                padding: 24px;
-                background: var(--surface);
-                border: 1px solid var(--border);
-                border-radius: 16px;
-                box-shadow: var(--shadow);
-                margin-bottom: 30px;
-            }
-
-            .chart-header {
-                font-size: 15px;
-                font-weight: 700;
-                color: var(--text);
-            }
-
-            .chart-sub {
-                font-size: 12.5px;
-                color: var(--text-muted);
-                margin-bottom: 18px;
-            }
-
-            .chart-box {
-                position: relative;
-                height: 300px;
-            }
-
-            /* ============ TABLES ============ */
-            .table-container {
-                display: none;
-                background: var(--surface);
-                border: 1px solid var(--border);
-                border-radius: 16px;
-                box-shadow: var(--shadow);
-                overflow-x: auto;
-                margin-bottom: 30px;
-            }
-
-            .table-container.active {
-                display: block;
-                animation: tabIn 0.25s ease;
-            }
-
-            table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            th, td {
-                padding: 14px 20px;
-                text-align: left;
-                font-size: 13px;
-                white-space: nowrap;
-            }
-
-            th {
-                background: var(--surface-soft);
-                border-bottom: 1px solid var(--border);
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 0.7px;
-                text-transform: uppercase;
-                color: var(--text-muted);
-            }
-
-            td {
-                border-bottom: 1px solid var(--border);
-                color: var(--text-soft);
-            }
-
-            td strong {
-                color: var(--text);
-                font-weight: 700;
-            }
-
-            tbody tr {
-                transition: background 0.15s ease;
-            }
-
-            tbody tr:hover {
-                background: var(--surface-soft);
-            }
-
-            tbody tr:last-child td {
-                border-bottom: none;
-            }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { padding: 14px 20px; text-align: left; font-size: 13px; white-space: nowrap; }
+            th { background: var(--surface-soft); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-muted); }
+            td { border-bottom: 1px solid var(--border); color: var(--text-soft); }
+            td strong { color: var(--text); font-weight: 700; }
+            tbody tr { transition: background 0.15s ease; }
+            tbody tr:hover { background: var(--surface-soft); }
+            tbody tr:last-child td { border-bottom: none; }
 
             .cell-wrap { white-space: normal; min-width: 220px; }
             .cell-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--text-muted); }
             .muted { color: var(--text-muted); }
 
-            /* ============ PILLS / BADGES ============ */
-            .badge {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 4px 10px;
-                border-radius: 999px;
-                font-size: 11.5px;
-                font-weight: 700;
-            }
-
-            .badge::before {
-                content: "";
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: currentColor;
-            }
-
+            .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+            .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
             .badge-pending   { background: var(--warning-soft); color: var(--warning); }
             .badge-shipped   { background: var(--info-soft); color: var(--info); }
             .badge-completed { background: var(--success-soft); color: var(--success); }
             .badge-instock   { background: var(--success-soft); color: var(--success); }
             .badge-low       { background: var(--danger-soft); color: var(--danger); }
 
-            .pay-chip {
-                display: inline-block;
-                padding: 3px 9px;
-                border-radius: 6px;
-                background: var(--accent-soft);
-                color: var(--accent);
-                font-size: 11.5px;
-                font-weight: 700;
-            }
+            .pay-chip { display: inline-block; padding: 3px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; }
 
-            /* ============ STOCK BAR ============ */
-            .stock-cell {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
+            .stock-cell { display: flex; align-items: center; gap: 12px; }
+            .stock-bar { width: 120px; height: 6px; border-radius: 999px; background: #e9ebf3; overflow: hidden; }
+            .stock-fill { height: 100%; border-radius: 999px; background: var(--success); }
+            .stock-fill.low { background: var(--danger); }
 
-            .stock-bar {
-                width: 120px;
-                height: 6px;
-                border-radius: 999px;
-                background: #e9ebf3;
-                overflow: hidden;
-            }
+            .stock-form { display: flex; align-items: center; gap: 6px; }
+            .stock-input { width: 65px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 13px; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.2s ease; }
+            .stock-input:focus { border-color: var(--accent); }
+            .btn-save-stock { padding: 6px 12px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; transition: background 0.2s ease, filter 0.2s ease; }
+            .btn-save-stock:hover { filter: brightness(1.1); }
 
-            .stock-fill {
-                height: 100%;
-                border-radius: 999px;
-                background: var(--success);
+            .status-form { display: flex; align-items: center; gap: 6px; }
+            .status-select {
+                appearance: none; -webkit-appearance: none; padding: 6px 32px 6px 12px;
+                border-radius: 999px; border: 1px solid transparent; font-size: 11.5px; font-weight: 700;
+                cursor: pointer; transition: all 0.2s ease; outline: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat; background-position: right 10px center;
             }
+            .status-select.status-pending { background-color: var(--warning-soft); color: var(--warning); border-color: rgba(184, 110, 0, 0.2); }
+            .status-select.status-shipped { background-color: var(--info-soft); color: var(--info); border-color: rgba(37, 99, 235, 0.2); }
+            .status-select.status-completed { background-color: var(--success-soft); color: var(--success); border-color: rgba(15, 157, 107, 0.2); }
+            .status-select:hover { filter: brightness(0.95); }
+            .status-select option { background-color: var(--surface); color: var(--text); font-weight: 600; }
 
-            .stock-fill.low {
-                background: var(--danger);
-            }
-
-            /* ============ RESPONSIVE ============ */
             @media (max-width: 900px) {
                 body { flex-direction: column; height: auto; min-height: 100vh; overflow: auto; }
-                .sidebar {
-                    width: 100%;
-                    flex-direction: row;
-                    align-items: center;
-                    gap: 6px;
-                    padding: 12px 14px;
-                    overflow-x: auto;
-                }
+                .sidebar { width: 100%; flex-direction: row; align-items: center; gap: 6px; padding: 12px 14px; overflow-x: auto; }
                 .brand { padding: 0 10px 0 0; }
                 .brand-text span, .nav-label { display: none; }
                 .nav-item { margin: 0; white-space: nowrap; padding: 9px 12px; }
@@ -858,7 +662,6 @@ def admin():
     </head>
     <body>
 
-        <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="brand">
                 <div class="brand-mark">L</div>
@@ -888,14 +691,12 @@ def admin():
             </div>
         </div>
 
-        <!-- MAIN CONTENT -->
         <div class="main-content">
             <div class="page-header">
                 <h1 class="page-title" id="pageTitle">Overview</h1>
                 <p class="page-subtitle" id="pageSubtitle">Store performance at a glance.</p>
             </div>
 
-            <!-- 1. DASHBOARD TAB -->
             <div id="dashboard-tab" class="tab-pane">
                 <div class="stats-grid">
                     <div class="stat-card">
@@ -937,7 +738,6 @@ def admin():
             </div>
 """
 
-    # 2. ORDERS TAB
     html += """
             <div class="table-container" id="orders-tab">
                 <table>
@@ -948,10 +748,15 @@ def admin():
     """
     for o in orders:
         status = o['status']
-        if status == 'Pending': badge_class = 'badge-pending'
-        elif status == 'Shipped': badge_class = 'badge-shipped'
-        elif status == 'Completed': badge_class = 'badge-completed'
-        else: badge_class = 'badge-pending'
+        if status == 'Pending': s_class = 'status-pending'
+        elif status == 'Shipped': s_class = 'status-shipped'
+        elif status == 'Completed': s_class = 'status-completed'
+        else: s_class = 'status-pending'
+        
+        options_html = ""
+        for st in ['Pending', 'Shipped', 'Completed']:
+            selected = 'selected' if status == st else ''
+            options_html += f'<option value="{st}" {selected}>{st}</option>'
         
         html += f"""
                         <tr>
@@ -961,27 +766,33 @@ def admin():
                             <td class="cell-wrap">{o['item_name']}</td>
                             <td><strong>₱{o['item_price']:,}</strong></td>
                             <td><span class="pay-chip">{o['payment_method'] or 'COD'}</span></td>
-                            <td><span class="badge {badge_class}">{status}</span></td>
+                            <td>
+                                <form method="POST" action="/admin/update_order_status" class="status-form">
+                                    <input type="hidden" name="order_id" value="{o['id']}">
+                                    <select name="status" class="status-select {s_class}">
+                                        {options_html}
+                                    </select>
+                                    <button type="submit" class="btn-save-stock">Save</button>
+                                </form>
+                            </td>
                         </tr>
         """
     html += "</tbody></table></div>"
 
-    # 3. INVENTORY TAB
     html += """
             <div class="table-container" id="inventory-tab">
                 <table>
                     <thead>
-                        <tr><th>Product</th><th>Stock Level</th><th>Status</th></tr>
+                        <tr><th>Product</th><th>Stock Level</th><th>Update Stock</th><th>Status</th></tr>
                     </thead>
                     <tbody>
     """
     for s in raw_stocks:
         stock_val = s['stock']
-        p_name = product_names.get(s['product_id'], s['product_id']) # Fallback sa ID kung wala sa mapping
+        p_name = product_names.get(s['product_id'], s['product_id'])
         
-        # Logic para sa stock bar
         fill_class = "stock-fill" if stock_val > 5 else "stock-fill low"
-        percent = min((stock_val / 20) * 100, 100) # Assume max 20 stocks
+        percent = min((stock_val / 20) * 100, 100)
         
         html += f"""
                         <tr>
@@ -992,12 +803,18 @@ def admin():
                                     <div class="stock-bar"><div class="{fill_class}" style="width: {percent}%;"></div></div>
                                 </div>
                             </td>
+                            <td>
+                                <form method="POST" action="/admin/update_stock" class="stock-form">
+                                    <input type="hidden" name="product_id" value="{s['product_id']}">
+                                    <input type="number" name="stock" value="{stock_val}" min="0" class="stock-input">
+                                    <button type="submit" class="btn-save-stock">Save</button>
+                                </form>
+                            </td>
                             <td>{"<span class='badge badge-low'>Low Stock</span>" if stock_val <= 5 else "<span class='badge badge-instock'>In Stock</span>"}</td>
                         </tr>
         """
     html += "</tbody></table></div>"
 
-    # 4. USERS TAB
     html += """
             <div class="table-container" id="users-tab">
                 <table>
@@ -1012,12 +829,10 @@ def admin():
         html += f"<tr><td>{u['id']}</td><td><strong>{u['name']}</strong></td><td>{u['email']}</td><td>{u['phone'] or '-'}</td><td class='cell-wrap' style='font-size:12.5px;'>{addr}</td></tr>"
     html += "</tbody></table></div>"
 
-    # JAVASCRIPT LOGIC & CHART
     html += f"""
         </div>
 
         <script>
-            // Chart.js Configuration
             const ctx = document.getElementById('salesChart').getContext('2d');
             const barGradient = ctx.createLinearGradient(0, 0, 0, 300);
             barGradient.addColorStop(0, 'rgba(124, 92, 255, 0.95)');
@@ -1066,7 +881,6 @@ def admin():
                 }}
             }});
 
-            // Tab Switching Logic
             const subtitles = {{
                 dashboard: 'Store performance at a glance.',
                 orders: 'All customer orders, newest first.',
@@ -1075,15 +889,12 @@ def admin():
             }};
 
             function switchTab(tabId, el) {{
-                // Hide all tabs
                 document.querySelectorAll('.table-container').forEach(tab => tab.classList.remove('active'));
                 document.getElementById('dashboard-tab').style.display = 'none';
                 
-                // Remove active state from sidebar
                 document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
                 el.classList.add('active');
 
-                // Show selected tab
                 if (tabId === 'dashboard') {{
                     document.getElementById('dashboard-tab').style.display = 'block';
                     document.getElementById('pageTitle').innerText = 'Overview';
@@ -1094,8 +905,14 @@ def admin():
                 document.getElementById('pageSubtitle').innerText = subtitles[tabId] || '';
             }}
             
-            // Default state
             document.getElementById('dashboard-tab').style.display = 'block';
+            
+            // Basahin ang naka-save na tab
+            const savedTab = "{saved_tab}";
+            if (savedTab) {{
+                const el = document.querySelector(`.nav-item[onclick*="'${{savedTab}}'"]`);
+                if (el) switchTab(savedTab, el);
+            }}
         </script>
     </body>
     </html>

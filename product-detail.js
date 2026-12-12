@@ -24,7 +24,7 @@ function loadProduct() {
             <section style="text-align:center; padding: 100px 20px;">
                 <h1>Product Not Found</h1>
                 <p>Sorry, we couldn't find that product.</p>
-                <a href="shop.html" style="color:#7d4dd6; font-weight:800;">← Back to Shop</a>
+                <a href="/" style="color:#7d4dd6; font-weight:800;">← Back to Shop</a>
             </section>
         `;
         return;
@@ -40,7 +40,7 @@ function loadProduct() {
     const breadcrumb = document.querySelector('.breadcrumb');
     if (breadcrumb) {
         breadcrumb.innerHTML = `
-            <span><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="${product.brand.toLowerCase()}.html">${product.brand}</a> / <span class="current">${product.name}</span></span>
+            <span><a href="/">Home</a> / <a href="/">Shop</a> / <a href="${product.brand.toLowerCase()}.html">${product.brand}</a> / <span class="current">${product.name}</span></span>
             <a href="#bottom">Jump to reviews ↓</a>
         `;
     }

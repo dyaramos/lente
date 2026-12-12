@@ -19,11 +19,11 @@
     <button type="button" class="mobile-menu-btn" aria-label="Menu"
         onclick="document.querySelector('.main-nav').classList.toggle('active')">☰</button>
     <nav class="main-nav">
-        <a href="index.html">Home</a>
+        <a href="/">Home</a>
         <div class="nav-dropdown">
-            <a href="shop.html">Shop ▾</a>
+            <a href="/shop">Shop ▾</a>
             <div class="dropdown-menu">
-                <a href="shop.html">All Products</a>
+                <a href="/shop">All Products</a>
                 <a href="shop.html#dslr">DSLR</a>
                 <a href="shop.html#mirrorless">Mirrorless</a>
                 <a href="shop.html#digicam">Digicam</a>
@@ -49,7 +49,7 @@
         <a href="index.html#about">About</a>
     </nav>
 
-    <a href="index.html" class="logo">
+    <a href="/" class="logo">
         <img src="images/logotext1.png" alt="Lente" class="logo-img logo-dark">
         <img src="images/logotext2.png" alt="Lente" class="logo-img logo-light">
     </a>
@@ -68,7 +68,7 @@
 
 <!-- ================= BREADCRUMB ================= -->
 <nav class="breadcrumb">
-    <span><a href="index.html">Home</a> / <span class="current">Shopping Cart</span></span>
+    <span><a href="/">Home</a> / <span class="current">Shopping Cart</span></span>
     <a href="#summary">Jump to summary ↓</a>
 </nav>
 
@@ -88,7 +88,7 @@
 <!-- ================= CART HEADER ================= -->
 <section class="cart-header-section">
     <h1>Shopping Cart</h1>
-    <p>You have <strong id="cartItemCount">Cart</strong> in your cart</p>
+    <p>You have <strong id="cartItemCount">{{ cart_items|length }} items</strong> in your cart</p>
 </section>
 
 <!-- ================= CART LAYOUT ================= -->
@@ -108,7 +108,6 @@
                 <div class="cart-item-info">
                     <a href="/product_detail?item={{ item['product_id'] }}" class="cart-item-title">{{ item['product_name'] }}</a>
                     <p class="cart-item-desc">Camera / Accessory</p>
-                    <!-- Ipakita ang Quantity x Price -->
                     <p class="cart-item-price">₱{{ "{:,.0f}".format(item['price'] / item['quantity']) }} x {{ item['quantity'] }}</p>
                 </div>
 
@@ -127,7 +126,7 @@
                 <i data-lucide="shopping-cart" style="width: 48px; height: 48px; color: #9b6bf2; margin-bottom: 15px;"></i>
                 <h3 style="color: #1a0033; margin-bottom: 10px;">Your cart is empty!</h3>
                 <p style="color: #4a4270; font-size: 14px; margin-bottom: 20px;">Looks like you haven't added anything yet.</p>
-                <a href="shop.html" class="continue-shopping" style="justify-content: center;">
+                <a href="/" class="continue-shopping" style="justify-content: center;">
                     <i data-lucide="shopping-bag"></i>
                     Start Shopping
                 </a>
@@ -135,7 +134,7 @@
         {% endif %}
 
         <div class="cart-actions">
-            <a href="shop.html" class="continue-shopping">
+            <a href="/" class="continue-shopping">
                 <i data-lucide="arrow-left"></i>
                 Continue Shopping
             </a>
@@ -216,6 +215,40 @@
     </aside>
 
 </section>
+
+<!-- ================= MY ORDERS (TRACK ORDER) ================= -->
+{% if user_orders %}
+<section style="width: 90%; max-width: 1200px; margin: 40px auto;">
+    <h2 style="font-size: 24px; font-weight: 800; color: #1a0033; margin-bottom: 20px;">My Orders</h2>
+    
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for order in user_orders %}
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+            
+            <div>
+                <p style="font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 4px;">Order #{{ order['id'] }}</p>
+                <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ order['item_name'] }}</h4>
+                <p style="font-size: 13px; color: #64748b;">{{ order['date_ordered'] }} • Qty: {{ order['quantity'] }}</p>
+            </div>
+
+            <div style="text-align: right;">
+                <p style="font-size: 18px; font-weight: 800; color: #6c4cf5; margin-bottom: 6px;">₱{{ "{:,.0f}".format(order['item_price']) }}</p>
+                
+                <!-- STATUS BADGE -->
+                {% if order['status'] == 'Pending' %}
+                    <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff1d6; color: #b86e00; font-size: 12px; font-weight: 700;">Pending</span>
+                {% elif order['status'] == 'Shipped' %}
+                    <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: #e1ebff; color: #2563eb; font-size: 12px; font-weight: 700;">Shipped</span>
+                {% elif order['status'] == 'Completed' %}
+                    <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: #dcf6ea; color: #0f9d6b; font-size: 12px; font-weight: 700;">Completed</span>
+                {% endif %}
+                
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <p class="back-links"><a href="#top">Back to Top ↑</a></p>
 
