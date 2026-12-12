@@ -123,6 +123,15 @@
             Loading description...
         </p>
 
+        <!-- STOCK DISPLAY -->
+        <div class="stock-info" style="margin-bottom: 20px; font-weight: 700; font-size: 14px;">
+            {% if stock > 0 %}
+                <span style="color: #10b981;">● In Stock ({{ stock }} available)</span>
+            {% else %}
+                <span style="color: #ef4444;">● Out of Stock</span>
+            {% endif %}
+        </div>
+
         <hr>
 
         <div class="variant-select">
@@ -161,8 +170,9 @@
                 <input type="hidden" name="image" id="cartImage" value="">
                 <input type="hidden" name="quantity" id="cartQuantity" value="1">
                 
-                <button type="submit" class="btn-cart" style="width: 100%;">
-                    <img src="images/logotext1.png" alt="" class="btn-logo"> Add to Cart
+                <button type="submit" class="btn-cart" style="width: 100%;" {% if stock == 0 %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+                    <img src="images/logotext1.png" alt="" class="btn-logo"> 
+                    {% if stock > 0 %} Add to Cart {% else %} Out of Stock {% endif %}
                 </button>
             </form>
             <button type="button" class="btn-wishlist">♡ Wishlist</button>
@@ -231,7 +241,6 @@ Loading...
         </div>
         
         <a href="pdf/canon-eos-r50-datasheet.pdf" target="_blank" rel="noopener" class="pdf-preview-card">
-            <!-- Placeholder image or icon -->
             <div class="pdf-icon-box">
                 <i data-lucide="file-text"></i>
             </div>
@@ -334,7 +343,6 @@ Loading...
 {% if has_ordered %}
 <section class="review-section">
     <h2>Write a Review</h2>
-    <!-- MAHALAGA: May enctype na para sa photo upload -->
     <form id="reviewForm" method="POST" action="/submit_review" enctype="multipart/form-data">
         <input type="hidden" name="product_id" value="{{ item_id }}">
 
@@ -554,7 +562,6 @@ Loading...
         });
     });
 
-    // Pinaikling function para sa isang image lang
     function handleReviewPhotos(event) {
         const file = event.target.files[0];
         const errorEl = document.getElementById('photoError');
@@ -575,7 +582,6 @@ Loading...
 
         const reader = new FileReader();
         reader.onload = (e) => {
-            // I-overwrite yung pendingPhotos para isa lang
             pendingPhotos = [{ dataUrl: e.target.result, name: file.name }];
             renderPhotoPreviews();
         };

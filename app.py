@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import sqlite3
 from datetime import datetime
@@ -8,13 +9,53 @@ app = Flask(__name__, template_folder='.', static_folder='.', static_url_path=''
 app.secret_key = 'lente_secret_key_123'
 
 # ==========================================
+# ALL PRODUCT IDS (kasama lahat ng nasa product-data.js)
+# ==========================================
+ALL_PRODUCT_IDS = [
+    'canon-eos-r50', 'canon-eos-r10', 'canon-eos-r8', 'canon-eos-r6-ii', 'canon-eos-r5', 
+    'canon-eos-r3', 'canon-eos-r100', 'canon-eos-r7', 'canon-eos-5d-iv', 'canon-eos-90d',
+    'canon-eos-250d', 'canon-eos-850d', 'canon-g7x-mark-iii', 'canon-sx740', 'canon-powershot-v10',
+    'sony-a7-iv', 'sony-a7r-v', 'sony-a7c-ii', 'sony-alpha-6700', 'sony-a6400', 'sony-a6100',
+    'sony-alpha-1', 'sony-a9-iii', 'sony-zv-e10-ii', 'sony-zv-1-ii', 'sony-zv-e1', 'sony-zv-1f',
+    'sony-rx100-vii', 'sony-rx10-iv', 'sony-rx100-v',
+    'nikon-z8', 'nikon-z9', 'nikon-z6-iii', 'nikon-z7-ii', 'nikon-z5-ii', 'nikon-z50',
+    'nikon-z30', 'nikon-zfc', 'nikon-zf', 'nikon-d850', 'nikon-d780', 'nikon-d7500',
+    'nikon-d5600', 'nikon-p1000', 'nikon-p950',
+    'fujifilm-x100vi', 'fujifilm-xt5', 'fujifilm-xh2s', 'fujifilm-xh2', 'fujifilm-xt30-ii',
+    'fujifilm-xt50', 'fujifilm-xs20', 'fujifilm-xe4', 'fujifilm-xpro3', 'fujifilm-gfx100-ii',
+    'fujifilm-gfx50s-ii', 'fujifilm-x100v', 'fujifilm-xf10', 'fujifilm-instax-mini-12', 'fujifilm-instax-wide-400',
+    'kodak-pixpro-fz55', 'kodak-pixpro-fz45', 'kodak-pixpro-az405', 'kodak-pixpro-az255',
+    'kodak-pixpro-wpz2', 'kodak-pixpro-fz55-blue', 'kodak-pixpro-fz55-red', 'kodak-pixpro-c1',
+    'kodak-ektar-h35', 'kodak-ektar-h35n', 'kodak-m35', 'kodak-m38', 'kodak-ultramax-400',
+    'kodak-gold-200', 'kodak-colorplus-200',
+    'gopro-hero13-black', 'gopro-hero12-black', 'gopro-hero11-black', 'gopro-hero11-mini',
+    'gopro-hero10-black', 'gopro-hero9-black', 'gopro-hero8-black', 'gopro-hero13-creator',
+    'gopro-max-2', 'gopro-max-2024', 'gopro-volta', 'gopro-media-mod', 'gopro-enduro',
+    'gopro-dual-charger', 'gopro-adventure-kit',
+    'dji-osmo-action-5-pro', 'dji-osmo-action-4', 'dji-osmo-action', 'dji-osmo-pocket-3',
+    'dji-osmo-pocket-3-creator', 'dji-mini-4-pro', 'dji-mini-4-pro-fly-more', 'dji-air-3s',
+    'dji-mavic-3-pro', 'dji-avata-2', 'dji-rs-4-pro', 'dji-rs-4', 'dji-mic-2',
+    'dji-osmo-mobile-6', 'dji-osmo-mobile-se',
+    'samsung-nx30', 'samsung-nx3000', 'samsung-nx2000', 'samsung-nx1000', 'samsung-nx20',
+    'samsung-wb350f', 'samsung-wb1100f', 'samsung-dv150f', 'samsung-st150f'
+]
+
+DEFAULT_STOCK = 10
+
+def seed_stocks(con):
+    """Siguraduhing may stock row ang LAHAT ng products (hindi nag-o-overwrite ng existing stock)."""
+    cur = con.cursor()
+    for pid in ALL_PRODUCT_IDS:
+        cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, ?)", (pid, DEFAULT_STOCK))
+    con.commit()
+
+# ==========================================
 # DATABASE SETUP
 # ==========================================
 def init_db():
     con = sqlite3.connect("lente.db")
     cur = con.cursor()
     
-    # 1. Users Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY, name TEXT, email TEXT, password TEXT, 
@@ -22,7 +63,6 @@ def init_db():
         );
     """)
     
-    # 2. Orders Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY, user_email TEXT, item_name TEXT, 
@@ -34,7 +74,6 @@ def init_db():
         );
     """)
     
-    # 3. Cart Items Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS cart_items (
             id INTEGER PRIMARY KEY, user_email TEXT, product_id TEXT, 
@@ -42,7 +81,6 @@ def init_db():
         );
     """)
     
-    # 4. Reviews Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY, product_id TEXT, user_name TEXT, 
@@ -50,7 +88,6 @@ def init_db():
         );
     """)
     
-    # 5. Products Stock Table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS product_stocks (
             product_id TEXT PRIMARY KEY, 
@@ -59,7 +96,6 @@ def init_db():
     """)
     con.commit()
     
-    # 6. Insert Default Reviews
     cur.execute("SELECT COUNT(*) FROM reviews")
     if cur.fetchone()[0] == 0:
         default_reviews = [
@@ -70,6 +106,9 @@ def init_db():
         ]
         cur.executemany("INSERT INTO reviews (product_id, user_name, rating, comment, date_posted) VALUES (?, ?, ?, ?, ?)", default_reviews)
         con.commit()
+
+    # I-seed ang stock ng lahat ng products pagka-start ng app
+    seed_stocks(con)
         
     con.close()
 
@@ -118,52 +157,13 @@ def inject_auth_script(response):
 @app.route("/")
 def home(): return render_template("index.html")
 
-# --- SHOP (Auto-generate stocks for all 71 products) ---
 @app.route("/shop")
 def shop(): 
     con = sqlite3.connect("lente.db")
-    cur = con.cursor()
-    
-    # Kopyahin mo lahat ng product IDs na nasa product-data.js mo
-    all_products = [
-        'canon-eos-r50', 'canon-eos-r10', 'canon-eos-r8', 'canon-eos-r6-ii', 'canon-eos-r5', 
-        'canon-eos-r3', 'canon-eos-r100', 'canon-eos-r7', 'canon-eos-5d-iv', 'canon-eos-90d',
-        'canon-eos-250d', 'canon-eos-850d', 'canon-g7x-mark-iii', 'canon-sx740', 'canon-powershot-v10',
-        'sony-a7-iv', 'sony-a7r-v', 'sony-a7c-ii', 'sony-alpha-6700', 'sony-a6400', 'sony-a6100',
-        'sony-alpha-1', 'sony-a9-iii', 'sony-zv-e10-ii', 'sony-zv-1-ii', 'sony-zv-e1', 'sony-zv-1f',
-        'sony-rx100-vii', 'sony-rx10-iv', 'sony-rx100-v',
-        'nikon-z8', 'nikon-z9', 'nikon-z6-iii', 'nikon-z7-ii', 'nikon-z5-ii', 'nikon-z50',
-        'nikon-z30', 'nikon-zfc', 'nikon-zf', 'nikon-d850', 'nikon-d780', 'nikon-d7500',
-        'nikon-d5600', 'nikon-p1000', 'nikon-p950',
-        'fujifilm-x100vi', 'fujifilm-xt5', 'fujifilm-xh2s', 'fujifilm-xh2', 'fujifilm-xt30-ii',
-        'fujifilm-xt50', 'fujifilm-xs20', 'fujifilm-xe4', 'fujifilm-xpro3', 'fujifilm-gfx100-ii',
-        'fujifilm-gfx50s-ii', 'fujifilm-x100v', 'fujifilm-xf10', 'fujifilm-instax-mini-12', 'fujifilm-instax-wide-400',
-        'kodak-pixpro-fz55', 'kodak-pixpro-fz45', 'kodak-pixpro-az405', 'kodak-pixpro-az255',
-        'kodak-pixpro-wpz2', 'kodak-pixpro-fz55-blue', 'kodak-pixpro-fz55-red', 'kodak-pixpro-c1',
-        'kodak-ektar-h35', 'kodak-ektar-h35n', 'kodak-m35', 'kodak-m38', 'kodak-ultramax-400',
-        'kodak-gold-200', 'kodak-colorplus-200',
-        'gopro-hero13-black', 'gopro-hero12-black', 'gopro-hero11-black', 'gopro-hero11-mini',
-        'gopro-hero10-black', 'gopro-hero9-black', 'gopro-hero8-black', 'gopro-hero13-creator',
-        'gopro-max-2', 'gopro-max-2024', 'gopro-volta', 'gopro-media-mod', 'gopro-enduro',
-        'gopro-dual-charger', 'gopro-adventure-kit',
-        'dji-osmo-action-5-pro', 'dji-osmo-action-4', 'dji-osmo-action', 'dji-osmo-pocket-3',
-        'dji-osmo-pocket-3-creator', 'dji-mini-4-pro', 'dji-mini-4-pro-fly-more', 'dji-air-3s',
-        'dji-mavic-3-pro', 'dji-avata-2', 'dji-rs-4-pro', 'dji-rs-4', 'dji-mic-2',
-        'dji-osmo-mobile-6', 'dji-osmo-mobile-se',
-        'samsung-nx30', 'samsung-nx3000', 'samsung-nx2000', 'samsung-nx1000', 'samsung-nx20',
-        'samsung-wb350f', 'samsung-wb1100f', 'samsung-dv150f', 'samsung-st150f'
-    ]
-    
-    # 1. I-insert ang lahat ng products na wala pa sa product_stocks
-    for pid in all_products:
-        cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, 10)", (pid,))
-    
-    con.commit()
+    seed_stocks(con)
     con.close()
-    
     return render_template("shop.html")
 
-# --- PRODUCT DETAIL ---
 @app.route("/product_detail")
 def product_detail():
     item_id = request.args.get('item', 'canon-eos-r50') 
@@ -191,12 +191,10 @@ def product_detail():
     con.close()
     return render_template("product_detail.html", reviews=reviews, has_ordered=has_ordered, item_id=item_id, stock=stock)
 
-# --- SUBMIT REVIEW ---
 @app.route("/submit_review", methods=["POST"])
 def submit_review():
     if 'user_email' not in session:
         return redirect(url_for('login_page'))
-        
     product_id = request.form.get("product_id")
     rating = request.form.get("rating")
     comment = request.form.get("comment")
@@ -205,7 +203,6 @@ def submit_review():
     
     image_filename = None
     file = request.files.get("review_photo")
-    
     if file and file.filename != '':
         ext = file.filename.rsplit('.', 1)[-1].lower()
         image_filename = f"review_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}"
@@ -221,7 +218,6 @@ def submit_review():
         """, (product_id, user_name, rating, comment, date_posted, image_filename))
         con.commit()
         con.close()
-        
     return redirect(url_for('product_detail', item=product_id))
 
 @app.route("/cart")
@@ -240,7 +236,6 @@ def cart():
 def add_to_cart():
     if 'user_email' not in session:
         return redirect(url_for('login_page'))
-        
     product_id = request.form.get("product_id")
     product_name = request.form.get("product_name")
     price = int(request.form.get("price", 0))
@@ -249,19 +244,13 @@ def add_to_cart():
     
     if product_id and product_name:
         total_price = price * quantity
-        
         con = sqlite3.connect("lente.db")
         cur = con.cursor()
-        
-        # Siguraduhing may stock row muna
         cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, 10)", (product_id,))
-        
-        # I-save sa cart
         cur.execute("""
             INSERT INTO cart_items (user_email, product_id, product_name, price, image, quantity) 
             VALUES (?, ?, ?, ?, ?, ?)
         """, (session['user_email'], product_id, product_name, total_price, image, quantity))
-        
         con.commit()
         con.close()
     return redirect(url_for('cart'))
@@ -394,8 +383,8 @@ def checkout():
     
     order_id = cur.lastrowid
     
-    # DITO NABABAWASAN ANG STOCK (Pagka-checkout)
     for item in cart_items:
+        cur.execute("INSERT OR IGNORE INTO product_stocks (product_id, stock) VALUES (?, ?)", (item['product_id'], DEFAULT_STOCK))
         cur.execute("UPDATE product_stocks SET stock = stock - ? WHERE product_id=?", (item['quantity'], item['product_id']))
     
     cur.execute("DELETE FROM cart_items WHERE user_email=?", (session['user_email'],))
@@ -409,51 +398,554 @@ def logout():
     session.clear() 
     return redirect(url_for('home'))
 
+
+
+def load_product_names():
+    """Kinukuha ang pangalan ng lahat ng products mula sa product-data.js (id -> name)."""
+    names = {}
+    try:
+        with open("product-data.js", encoding="utf-8") as f:
+            text = f.read()
+        pattern = r"'([a-z0-9\-]+)':\s*\{\s*brand:[^\n]*?name:\s*'((?:[^'\\]|\\.)*)'"
+        for pid, name in re.findall(pattern, text):
+            names[pid] = name.replace("\\'", "'")
+    except Exception:
+        pass
+    return names
+
+# ==========================================
+# ADMIN DASHBOARD (NEW LAYOUT & ANALYTICS)
+# ==========================================
 @app.route("/admin")
 def admin():
     con = sqlite3.connect("lente.db")
     con.row_factory = sqlite3.Row
     cur = con.cursor()
+    
+    # --- DATA FETCHING ---
     cur.execute("SELECT * FROM users")
     users = cur.fetchall()
+    
     cur.execute("SELECT * FROM orders ORDER BY id DESC")
     orders = cur.fetchall()
+    
+    # Fetch all products and their current stock
+    cur.execute("""
+        SELECT p.product_id, p.stock, o.item_name, o.item_price
+        FROM product_stocks p
+        LEFT JOIN (SELECT item_name, MAX(item_price) as item_price FROM orders GROUP BY item_name) o 
+        ON p.product_id = o.item_name
+        ORDER BY p.stock ASC
+    """)
+    raw_stocks = cur.fetchall()
+    
+    # Kunin yung exact product names mula sa product-data.js (Simpleng manual mapping para sa Top 5)
+    product_names = load_product_names()
+    
+    total_revenue = sum([o['item_price'] for o in orders]) if orders else 0
+    total_orders = len(orders)
+    total_users = len(users)
+    
+    # I-group ang orders per product para sa Chart
+    product_sales = {}
+    for o in orders:
+        product_sales[o['item_name']] = product_sales.get(o['item_name'], 0) + o['item_price']
+    
+    # Kunin ang top 5 best sellers
+    top_products = sorted(product_sales.items(), key=lambda x: x[1], reverse=True)[:5]
+    chart_labels = [p[0] for p in top_products]
+    chart_data = [p[1] for p in top_products]
+    
     con.close()
     
     html = """
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Admin Dashboard — Lente</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <style>
-            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #333; margin: 0; padding: 20px; }
-            h1 { color: #1a0033; }
-            h2 { margin-top: 40px; color: #444; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
-            table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden; margin-top: 10px; }
-            th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
-            th { background: #1a0033; color: #fff; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
-            tr:hover { background: #f9f9f9; }
-            .badge { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-            .badge-pending { background: #fef3c7; color: #d97706; }
-            .badge-shipped { background: #dbeafe; color: #2563eb; }
-            .badge-completed { background: #d1fae5; color: #059669; }
-            .payment-method { font-weight: bold; color: #4f46e5; }
-            .container { max-width: 1400px; margin: 0 auto; }
+            :root {
+                --bg: #f5f6fa;
+                --surface: #ffffff;
+                --surface-soft: #fafbfd;
+                --border: #e7e9f1;
+                --text: #11142b;
+                --text-soft: #4b5068;
+                --text-muted: #7b819b;
+                --accent: #6c4cf5;
+                --accent-soft: #efebff;
+                --sidebar: #0d0a1f;
+                --sidebar-text: #9a96b8;
+                --success: #0f9d6b;
+                --success-soft: #dcf6ea;
+                --warning: #b86e00;
+                --warning-soft: #fff1d6;
+                --info: #2563eb;
+                --info-soft: #e1ebff;
+                --danger: #d92d4a;
+                --danger-soft: #ffe3e8;
+                --shadow: 0 1px 2px rgba(17, 20, 43, 0.04), 0 8px 24px rgba(17, 20, 43, 0.05);
+            }
+
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+
+            body {
+                display: flex;
+                height: 100vh;
+                background: var(--bg);
+                color: var(--text);
+                font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+                font-size: 14px;
+                line-height: 1.5;
+                -webkit-font-smoothing: antialiased;
+                overflow: hidden;
+            }
+
+            /* ============ SIDEBAR ============ */
+            .sidebar {
+                width: 248px;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                padding: 22px 14px;
+                background: var(--sidebar);
+                color: #ffffff;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 4px 10px 22px;
+            }
+
+            .brand-mark {
+                width: 34px;
+                height: 34px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 10px;
+                background: linear-gradient(135deg, #7c5cff, #22c7e0);
+                color: #ffffff;
+                font-size: 16px;
+                font-weight: 800;
+            }
+
+            .brand-text strong {
+                display: block;
+                font-size: 15px;
+                font-weight: 800;
+                letter-spacing: 0.3px;
+            }
+
+            .brand-text span {
+                font-size: 11px;
+                color: var(--sidebar-text);
+            }
+
+            .nav-label {
+                padding: 14px 12px 8px;
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: 1.2px;
+                text-transform: uppercase;
+                color: #5f5b80;
+            }
+
+            .nav-item {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
+                margin-bottom: 2px;
+                border-radius: 10px;
+                color: var(--sidebar-text);
+                font-size: 13.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s ease, color 0.2s ease;
+            }
+
+            .nav-item svg {
+                width: 18px;
+                height: 18px;
+                flex-shrink: 0;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .nav-item:hover {
+                background: rgba(255, 255, 255, 0.06);
+                color: #ffffff;
+            }
+
+            .nav-item.active {
+                background: linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(34, 199, 224, 0.14));
+                color: #ffffff;
+                box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+            }
+
+            /* ============ MAIN ============ */
+            .main-content {
+                flex: 1;
+                min-width: 0;
+                padding: 32px 40px 40px;
+                overflow-y: auto;
+            }
+
+            .page-header {
+                margin-bottom: 26px;
+            }
+
+            .page-title {
+                font-size: 26px;
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                color: var(--text);
+            }
+
+            .page-subtitle {
+                margin-top: 2px;
+                font-size: 13.5px;
+                color: var(--text-muted);
+            }
+
+            .tab-pane {
+                animation: tabIn 0.25s ease;
+            }
+
+            @keyframes tabIn {
+                from { opacity: 0; transform: translateY(6px); }
+                to   { opacity: 1; transform: translateY(0); }
+            }
+
+            /* ============ STAT CARDS ============ */
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+                margin-bottom: 22px;
+            }
+
+            .stat-card {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 22px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                box-shadow: var(--shadow);
+            }
+
+            .stat-icon {
+                width: 46px;
+                height: 46px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 12px;
+                background: var(--accent-soft);
+                color: var(--accent);
+            }
+
+            .stat-icon.green { background: var(--success-soft); color: var(--success); }
+            .stat-icon.blue  { background: var(--info-soft); color: var(--info); }
+
+            .stat-icon svg {
+                width: 22px;
+                height: 22px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .stat-title {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+            }
+
+            .stat-value {
+                font-size: 26px;
+                font-weight: 800;
+                letter-spacing: -0.6px;
+                color: var(--text);
+                line-height: 1.15;
+            }
+
+            /* ============ CHART ============ */
+            .chart-container {
+                padding: 24px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                box-shadow: var(--shadow);
+                margin-bottom: 30px;
+            }
+
+            .chart-header {
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--text);
+            }
+
+            .chart-sub {
+                font-size: 12.5px;
+                color: var(--text-muted);
+                margin-bottom: 18px;
+            }
+
+            .chart-box {
+                position: relative;
+                height: 300px;
+            }
+
+            /* ============ TABLES ============ */
+            .table-container {
+                display: none;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                box-shadow: var(--shadow);
+                overflow-x: auto;
+                margin-bottom: 30px;
+            }
+
+            .table-container.active {
+                display: block;
+                animation: tabIn 0.25s ease;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th, td {
+                padding: 14px 20px;
+                text-align: left;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            th {
+                background: var(--surface-soft);
+                border-bottom: 1px solid var(--border);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.7px;
+                text-transform: uppercase;
+                color: var(--text-muted);
+            }
+
+            td {
+                border-bottom: 1px solid var(--border);
+                color: var(--text-soft);
+            }
+
+            td strong {
+                color: var(--text);
+                font-weight: 700;
+            }
+
+            tbody tr {
+                transition: background 0.15s ease;
+            }
+
+            tbody tr:hover {
+                background: var(--surface-soft);
+            }
+
+            tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .cell-wrap { white-space: normal; min-width: 220px; }
+            .cell-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--text-muted); }
+            .muted { color: var(--text-muted); }
+
+            /* ============ PILLS / BADGES ============ */
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 11.5px;
+                font-weight: 700;
+            }
+
+            .badge::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
+            .badge-pending   { background: var(--warning-soft); color: var(--warning); }
+            .badge-shipped   { background: var(--info-soft); color: var(--info); }
+            .badge-completed { background: var(--success-soft); color: var(--success); }
+            .badge-instock   { background: var(--success-soft); color: var(--success); }
+            .badge-low       { background: var(--danger-soft); color: var(--danger); }
+
+            .pay-chip {
+                display: inline-block;
+                padding: 3px 9px;
+                border-radius: 6px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                font-size: 11.5px;
+                font-weight: 700;
+            }
+
+            /* ============ STOCK BAR ============ */
+            .stock-cell {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .stock-bar {
+                width: 120px;
+                height: 6px;
+                border-radius: 999px;
+                background: #e9ebf3;
+                overflow: hidden;
+            }
+
+            .stock-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: var(--success);
+            }
+
+            .stock-fill.low {
+                background: var(--danger);
+            }
+
+            /* ============ RESPONSIVE ============ */
+            @media (max-width: 900px) {
+                body { flex-direction: column; height: auto; min-height: 100vh; overflow: auto; }
+                .sidebar {
+                    width: 100%;
+                    flex-direction: row;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 12px 14px;
+                    overflow-x: auto;
+                }
+                .brand { padding: 0 10px 0 0; }
+                .brand-text span, .nav-label { display: none; }
+                .nav-item { margin: 0; white-space: nowrap; padding: 9px 12px; }
+                .main-content { padding: 22px 16px 30px; overflow: visible; }
+                .stats-grid { grid-template-columns: 1fr; }
+                .page-title { font-size: 22px; }
+            }
         </style>
     </head>
     <body>
-    <div class="container">
-        <h1>Admin Dashboard</h1>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">L</div>
+                <div class="brand-text">
+                    <strong>Lente</strong>
+                    <span>Admin Console</span>
+                </div>
+            </div>
+
+            <div class="nav-label">Menu</div>
+
+            <div class="nav-item active" onclick="switchTab('dashboard', this)">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Dashboard
+            </div>
+            <div class="nav-item" onclick="switchTab('orders', this)">
+                <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                Orders
+            </div>
+            <div class="nav-item" onclick="switchTab('inventory', this)">
+                <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                Inventory
+            </div>
+            <div class="nav-item" onclick="switchTab('users', this)">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
+                Users
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title" id="pageTitle">Overview</h1>
+                <p class="page-subtitle" id="pageSubtitle">Store performance at a glance.</p>
+            </div>
+
+            <!-- 1. DASHBOARD TAB -->
+            <div id="dashboard-tab" class="tab-pane">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+                        </div>
+                        <div>
+                            <div class="stat-title">Total Revenue</div>
+                            <div class="stat-value">₱""" + f"{total_revenue:,}" + """</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <svg viewBox="0 0 24 24"><path d="M6 2l-3 4v14a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        </div>
+                        <div>
+                            <div class="stat-title">Total Orders</div>
+                            <div class="stat-value">""" + str(total_orders) + """</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
+                        </div>
+                        <div>
+                            <div class="stat-title">Total Users</div>
+                            <div class="stat-value">""" + str(total_users) + """</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-header">Top Selling Products</div>
+                    <div class="chart-sub">Revenue by product (top 5)</div>
+                    <div class="chart-box">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+"""
+
+    # 2. ORDERS TAB
+    html += """
+            <div class="table-container" id="orders-tab">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Date</th><th>Customer</th><th>Item</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
     """
-    
-    html += "<h2>Users</h2><table><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr>"
-    for u in users:
-        addr = f"{u['house']}, {u['brgy']}, {u['city']}, {u['province']}, {u['region']}".strip(", ")
-        if not addr: addr = "<span style='color:#aaa;'>(Not set)</span>"
-        html += f"<tr><td>{u['id']}</td><td>{u['name']}</td><td>{u['email']}</td><td>{u['phone'] or '-'}</td><td>{addr}</td></tr>"
-    html += "</table>"
-    
-    html += "<h2>Orders</h2><table><tr><th>ID</th><th>Date Ordered</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total Price</th><th>Payment</th><th>Address</th><th>Status</th></tr>"
     for o in orders:
         status = o['status']
         if status == 'Pending': badge_class = 'badge-pending'
@@ -462,25 +954,153 @@ def admin():
         else: badge_class = 'badge-pending'
         
         html += f"""
-        <tr>
-            <td><strong>#{o['id']}</strong></td>
-            <td>{o['date_ordered'] or '-'}</td>
-            <td>{o['user_email']}</td>
-            <td>{o['item_name']}</td>
-            <td><strong>{o['quantity']}</strong></td>
-            <td>₱{o['item_price']:,}</td>
-            <td class="payment-method">{o['payment_method'] or 'COD'}</td>
-            <td style="font-size:12px; color:#666;">{o['shipping_address']}</td>
-            <td><span class="badge {badge_class}">{status}</span></td>
-        </tr>
+                        <tr>
+                            <td><strong>#{o['id']}</strong></td>
+                            <td>{o['date_ordered'] or '-'}</td>
+                            <td>{o['user_email']}</td>
+                            <td class="cell-wrap">{o['item_name']}</td>
+                            <td><strong>₱{o['item_price']:,}</strong></td>
+                            <td><span class="pay-chip">{o['payment_method'] or 'COD'}</span></td>
+                            <td><span class="badge {badge_class}">{status}</span></td>
+                        </tr>
         """
-    html += "</table>"
-    
+    html += "</tbody></table></div>"
+
+    # 3. INVENTORY TAB
     html += """
-    </div>
+            <div class="table-container" id="inventory-tab">
+                <table>
+                    <thead>
+                        <tr><th>Product</th><th>Stock Level</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+    """
+    for s in raw_stocks:
+        stock_val = s['stock']
+        p_name = product_names.get(s['product_id'], s['product_id']) # Fallback sa ID kung wala sa mapping
+        
+        # Logic para sa stock bar
+        fill_class = "stock-fill" if stock_val > 5 else "stock-fill low"
+        percent = min((stock_val / 20) * 100, 100) # Assume max 20 stocks
+        
+        html += f"""
+                        <tr>
+                            <td><strong>{p_name}</strong><span class="cell-sub">{s['product_id']}</span></td>
+                            <td>
+                                <div class="stock-cell">
+                                    <span>{stock_val} pcs</span>
+                                    <div class="stock-bar"><div class="{fill_class}" style="width: {percent}%;"></div></div>
+                                </div>
+                            </td>
+                            <td>{"<span class='badge badge-low'>Low Stock</span>" if stock_val <= 5 else "<span class='badge badge-instock'>In Stock</span>"}</td>
+                        </tr>
+        """
+    html += "</tbody></table></div>"
+
+    # 4. USERS TAB
+    html += """
+            <div class="table-container" id="users-tab">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr>
+                    </thead>
+                    <tbody>
+    """
+    for u in users:
+        addr = f"{u['house']}, {u['brgy']}, {u['city']}, {u['province']}, {u['region']}".strip(", ")
+        if not addr: addr = "<span class='muted'>(Not set)</span>"
+        html += f"<tr><td>{u['id']}</td><td><strong>{u['name']}</strong></td><td>{u['email']}</td><td>{u['phone'] or '-'}</td><td class='cell-wrap' style='font-size:12.5px;'>{addr}</td></tr>"
+    html += "</tbody></table></div>"
+
+    # JAVASCRIPT LOGIC & CHART
+    html += f"""
+        </div>
+
+        <script>
+            // Chart.js Configuration
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            const barGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            barGradient.addColorStop(0, 'rgba(124, 92, 255, 0.95)');
+            barGradient.addColorStop(1, 'rgba(34, 199, 224, 0.65)');
+
+            const salesChart = new Chart(ctx, {{
+                type: 'bar',
+                data: {{
+                    labels: {json.dumps(chart_labels)},
+                    datasets: [{{
+                        label: 'Revenue (₱)',
+                        data: {json.dumps(chart_data)},
+                        backgroundColor: barGradient,
+                        borderRadius: 8,
+                        maxBarThickness: 56
+                    }}]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {{
+                        legend: {{ display: false }},
+                        tooltip: {{
+                            backgroundColor: '#11142b',
+                            padding: 10,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {{
+                                label: (c) => '₱' + Number(c.parsed.y).toLocaleString()
+                            }}
+                        }}
+                    }},
+                    scales: {{
+                        y: {{
+                            beginAtZero: true,
+                            border: {{ display: false }},
+                            grid: {{ color: '#eef0f6' }},
+                            ticks: {{ color: '#7b819b', callback: (v) => '₱' + Number(v).toLocaleString() }}
+                        }},
+                        x: {{
+                            border: {{ display: false }},
+                            grid: {{ display: false }},
+                            ticks: {{ color: '#7b819b' }}
+                        }}
+                    }}
+                }}
+            }});
+
+            // Tab Switching Logic
+            const subtitles = {{
+                dashboard: 'Store performance at a glance.',
+                orders: 'All customer orders, newest first.',
+                inventory: 'Current stock levels per product.',
+                users: 'Registered customer accounts.'
+            }};
+
+            function switchTab(tabId, el) {{
+                // Hide all tabs
+                document.querySelectorAll('.table-container').forEach(tab => tab.classList.remove('active'));
+                document.getElementById('dashboard-tab').style.display = 'none';
+                
+                // Remove active state from sidebar
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                el.classList.add('active');
+
+                // Show selected tab
+                if (tabId === 'dashboard') {{
+                    document.getElementById('dashboard-tab').style.display = 'block';
+                    document.getElementById('pageTitle').innerText = 'Overview';
+                }} else {{
+                    document.getElementById(tabId + '-tab').classList.add('active');
+                    document.getElementById('pageTitle').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+                }}
+                document.getElementById('pageSubtitle').innerText = subtitles[tabId] || '';
+            }}
+            
+            // Default state
+            document.getElementById('dashboard-tab').style.display = 'block';
+        </script>
     </body>
     </html>
     """
+    
     return html
 
 if __name__ == "__main__":
